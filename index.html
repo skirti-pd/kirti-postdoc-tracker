@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kirti Singh — Postdoc Search Dashboard (v1.6 Live Sync)</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Kirti Singh — Postdoc Search Dashboard (v1.6)</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,13 +27,11 @@
     body { font-family: 'Inter', system-ui, sans-serif; }
     .drag-over { border-color: #4f46e5 !important; background-color: #eef2ff !important; }
     .kanban-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    .kanban-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(15,23,42,0.08); }
+    .kanban-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08); }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .pulse-dot { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -41,7 +39,8 @@
   <!-- Top Navigation Header -->
   <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Brand & Title -->
         <div class="flex items-start sm:items-center gap-3">
           <div class="p-2.5 bg-indigo-500/20 border border-indigo-400/30 rounded-xl shrink-0">
             <i data-lucide="flask-conical" class="w-6 h-6 text-emerald-400"></i>
@@ -49,27 +48,31 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-lg sm:text-xl font-bold tracking-tight">Kirti Singh — Postdoc Search Dashboard</h1>
-              <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full">v1.6 Live Sync</span>
-              <!-- Live Sync Status Pill -->
-              <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-600/80">
-                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="syncStatusText">Initializing...</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full">v1.6 Live</span>
+              <span id="syncStatusPill" class="px-2 py-0.5 text-[11px] font-medium bg-slate-700/80 text-slate-200 border border-slate-600 rounded-full inline-flex items-center gap-1.5">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="syncText">9 Jobs Ready</span>
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Priority First: Germany, Canada, Australia, Brazil, Japan, UK &bull; Worldwide (excl. India) &bull; Daily 9:00 AM IST
+              Priority First: Germany, Canada, Australia, Brazil, Japan, UK &bull; Other Global (excl. India) &bull; Daily 9:00 AM IST
             </p>
           </div>
         </div>
 
+        <!-- Top Action Buttons -->
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="syncFromGoogleSheet(true)" id="syncNowBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-100 transition cursor-pointer">
-            <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400" id="syncBtnIcon"></i>
+          <button id="syncNowBtn" onclick="syncFromGoogleSheet(true)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span>Sync Now</span>
           </button>
-          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-100 transition cursor-pointer" title="Two-Way Sync Settings">
-            <i data-lucide="settings-2" class="w-4 h-4 text-indigo-300"></i>
-            <span>Sync Settings</span>
+          <button onclick="resetToDefault9()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-400"></i>
+            <span>Reset to 9 Jobs</span>
+          </button>
+          <button onclick="openPasteModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition cursor-pointer">
+            <i data-lucide="clipboard-paste" class="w-4 h-4 text-indigo-300"></i>
+            <span>Paste Table</span>
           </button>
           <button onclick="openAddJobModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -94,53 +97,39 @@
           <span id="navRejectedCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-200">0</span>
         </button>
         <button data-tab="rules" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
-          <i data-lucide="cloud-cog" class="w-4 h-4"></i> Sync &amp; Rules (v1.6)
+          <i data-lucide="settings-2" class="w-4 h-4"></i> Sync &amp; Rules (v1.6)
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Quick Banner if Write Endpoint (Apps Script URL) is Not Configured -->
-  <div id="writeBanner" class="hidden bg-indigo-50 border-b border-indigo-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-indigo-900">
-      <div class="flex items-center gap-2">
-        <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-        <span><strong>Read-only CSV active:</strong> Add your Google Apps Script Web App URL to automatically push status changes, edits, and rejections back to your Google Sheet.</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="switchTab('rules')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition cursor-pointer">Setup Two-Way Sync</button>
-        <button onclick="document.getElementById('writeBanner').classList.add('hidden')" class="p-1 text-indigo-400 hover:text-indigo-700 cursor-pointer" title="Dismiss"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-sm">
-    <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-    <span id="toastMsg">Saved!</span>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastMsg">Updated!</span>
   </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- 6 Live KPI Summary Cards -->
+    <!-- KPI Cards (6 Cards) -->
     <section id="kpiSection" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
         <div class="flex items-center justify-between text-slate-500">
           <span class="text-[11px] font-bold uppercase tracking-wider">Total Active</span>
-          <i data-lucide="briefcase" class="w-4 h-4 text-indigo-500"></i>
+          <i data-lucide="briefcase" class="w-4 h-4 text-indigo-600"></i>
         </div>
         <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Live openings</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm bg-gradient-to-b from-indigo-50/40 to-white">
-        <div class="flex items-center justify-between text-indigo-700">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Priority Tier</span>
+      <div class="bg-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-indigo-600">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Priority</span>
           <i data-lucide="star" class="w-4 h-4 text-indigo-600"></i>
         </div>
         <p id="kpiPriority" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 mt-1.5">0</p>
-        <p class="text-[11px] text-indigo-600/80 mt-0.5">Top 6 countries</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">6 target nations</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
@@ -148,12 +137,12 @@
           <span class="text-[11px] font-bold uppercase tracking-wider">Other Global</span>
           <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i>
         </div>
-        <p id="kpiOtherGlobal" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1.5">0</p>
+        <p id="kpiGlobal" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1.5">0</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Outside India</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500">
+      <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-rose-600">
           <span class="text-[11px] font-bold uppercase tracking-wider">Urgent</span>
           <i data-lucide="alarm-clock" class="w-4 h-4 text-rose-500"></i>
         </div>
@@ -163,154 +152,87 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">In Progress</span>
-          <i data-lucide="send" class="w-4 h-4 text-blue-500"></i>
+          <span class="text-[11px] font-bold uppercase tracking-wider">To Review</span>
+          <i data-lucide="inbox" class="w-4 h-4 text-amber-500"></i>
         </div>
-        <p id="kpiInProgress" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1.5">0</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Prep / Applied</p>
+        <p id="kpiToReview" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Awaiting triage</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm cursor-pointer hover:border-rose-300 transition" onclick="switchTab('rejected')">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Rejected</span>
-          <i data-lucide="ban" class="w-4 h-4 text-rose-500"></i>
+          <span class="text-[11px] font-bold uppercase tracking-wider">Applied</span>
+          <i data-lucide="send" class="w-4 h-4 text-emerald-500"></i>
         </div>
-        <p id="kpiRejected" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1.5">0</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Logged rules</p>
+        <p id="kpiApplied" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Submitted apps</p>
       </div>
     </section>
 
-    <!-- Shared Filter Bar (Job Tracker Table & Kanban Board) -->
-    <section id="filterBar" class="hidden bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-        <div class="md:col-span-4 relative">
+    <!-- Shared Filter Bar (Table & Kanban) -->
+    <section id="filterBar" class="hidden bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Live Search -->
+        <div class="relative flex-1 max-w-md">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input id="searchInput" type="text" placeholder="Search title, PI, institution, keywords..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
         </div>
 
-        <div class="md:col-span-2">
-          <select id="tierFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="All">All Tiers</option>
-            <option value="Priority">Priority Countries</option>
-            <option value="Other">Other Global</option>
-          </select>
+        <!-- Quick Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" id="filterPills">
+          <button data-pill="all" class="pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-indigo-600 text-white cursor-pointer transition">All</button>
+          <button data-pill="priority" class="pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer transition">Priority Only</button>
+          <button data-pill="global" class="pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Other Global</button>
+          <button data-pill="urgent" class="pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 cursor-pointer transition">Urgent (&le;30d)</button>
         </div>
 
-        <div class="md:col-span-2">
-          <select id="countryFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="All">All Countries</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2">
-          <select id="statusFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="All">All Statuses</option>
-            <option value="To Review">To Review</option>
-            <option value="Preparing">Preparing</option>
-            <option value="Applied">Applied</option>
-            <option value="Interview">Interview</option>
-            <option value="Offer">Offer</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 cursor-pointer select-none">
-            <input id="urgentToggle" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300" />
-            <span>Urgent</span>
-          </label>
-          <button onclick="exportCSV('active')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
-          </button>
-        </div>
+        <!-- Export CSV -->
+        <button onclick="exportCSV('active')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Active CSV
+        </button>
       </div>
     </section>
 
     <!-- TAB 1: DASHBOARD OVERVIEW -->
     <section id="tab-overview" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Left Column: Urgent Deadlines + Priority vs Global Split -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- Priority vs Other Global Split Bar -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600"></i> Priority Countries vs. Other Global (Outside India)
-              </h2>
-              <span class="text-xs font-medium text-slate-500">v1.6 strict priority-first ranking</span>
-            </div>
-            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
-              <div id="splitPriorityBar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 55%"></div>
-              <div id="splitOtherBar" class="h-full bg-slate-400 transition-all duration-500" style="width: 45%"></div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs font-medium">
-              <span class="inline-flex items-center gap-2 text-indigo-700">
-                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-                <span id="splitPriorityLabel">Priority Countries: 0</span>
-              </span>
-              <span class="inline-flex items-center gap-2 text-slate-600">
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                <span id="splitOtherLabel">Other Global (Outside India): 0</span>
-              </span>
-            </div>
+      <!-- Priority vs Other Global Split Bar -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Priority vs. Other Global Distribution</h2>
+            <p class="text-xs text-slate-500">v1.6 Rule: The 6 Priority Countries are always ranked above all other global openings (outside India).</p>
           </div>
-
-          <!-- Upcoming Urgent Deadlines -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <i data-lucide="flame" class="w-5 h-5 text-rose-500"></i>
-                <h2 class="font-bold text-slate-900">Upcoming Urgent Deadlines (&le;30 Days)</h2>
-              </div>
-              <button onclick="switchTab('table')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">View all jobs &rarr;</button>
-            </div>
-            <div id="overviewUrgentList" class="divide-y divide-slate-100 p-2 flex-1"></div>
-          </div>
+          <div id="splitLegend" class="flex items-center gap-4 text-xs font-semibold"></div>
         </div>
-
-        <!-- Right Column: Country Breakdown + Sync Status Card -->
-        <div class="space-y-6">
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i> Country Breakdown
-              </h2>
-              <span class="text-[11px] font-medium text-slate-400">Priority on top</span>
-            </div>
-            <div id="countryBreakdown" class="space-y-3"></div>
-          </div>
-
-          <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
-                <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Two-Way Sync
-              </span>
-              <span id="cardLastSync" class="text-[11px] text-slate-400">Not synced yet</span>
-            </div>
-            <h3 class="text-base font-bold mt-2">Google Sheets Live Bridge</h3>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-              Reads directly from your published CSV URL. Connect your Apps Script Web App URL to push status edits &amp; rejections back to the sheet instantly.
-            </p>
-            <div class="mt-4 flex gap-2">
-              <button onclick="syncFromGoogleSheet(true)" class="flex-1 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-semibold border border-emerald-400/30 transition cursor-pointer">
-                Pull Latest CSV
-              </button>
-              <button onclick="openSettingsModal()" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition cursor-pointer">
-                Configure Write
-              </button>
-            </div>
-          </div>
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
+          <div id="splitBarPriority" class="h-full bg-indigo-600 transition-all duration-300" style="width: 56%"></div>
+          <div id="splitBarGlobal" class="h-full bg-slate-400 transition-all duration-300" style="width: 44%"></div>
         </div>
       </div>
 
-      <!-- Priority-First Ranked Preview -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 class="font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="list-ordered" class="w-5 h-5 text-indigo-600"></i> Active Openings — Priority Countries Pinned First
-          </h2>
-          <button onclick="switchTab('table')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Full table &rarr;</button>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Top Priority Deadlines Preview -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="w-5 h-5 text-rose-500"></i>
+              <h2 class="font-bold text-slate-900">Top Priority &amp; Urgent Deadlines</h2>
+            </div>
+            <button onclick="switchTab('table')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">View all 9 jobs &rarr;</button>
+          </div>
+          <div id="overviewDeadlinesList" class="divide-y divide-slate-100 p-2 flex-1"></div>
         </div>
-        <div id="overviewPreviewList" class="divide-y divide-slate-100 p-2"></div>
+
+        <!-- Country Breakdown -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i> Country Breakdown
+            </h2>
+            <span class="text-[11px] font-medium text-slate-400">Priority ranked first</span>
+          </div>
+          <div id="countryBreakdown" class="space-y-3"></div>
+        </div>
       </div>
     </section>
 
@@ -318,16 +240,15 @@
     <section id="tab-table" class="tab-panel hidden">
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1180px]">
+          <table class="w-full text-left border-collapse min-w-[1160px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('tier')">Tier <span class="sort-ind" data-col="tier"></span></th>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('title')">Position Title <span class="sort-ind" data-col="title"></span></th>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('pi')">PI / Lab <span class="sort-ind" data-col="pi"></span></th>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('institution')">Institution <span class="sort-ind" data-col="institution"></span></th>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('country')">Location <span class="sort-ind" data-col="country"></span></th>
-                <th class="px-4 py-3.5">Research Fit</th>
-                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('deadline')">Deadline <span class="sort-ind" data-col="deadline"></span></th>
+                <th class="px-4 py-3.5">Tier &amp; Position Title</th>
+                <th class="px-4 py-3.5">PI / Lab</th>
+                <th class="px-4 py-3.5">Institution &amp; Location</th>
+                <th class="px-4 py-3.5">Research Fit / Keywords</th>
+                <th class="px-4 py-3.5">Deadline</th>
+                <th class="px-4 py-3.5">Salary &amp; Visa</th>
                 <th class="px-4 py-3.5">Status</th>
                 <th class="px-4 py-3.5 text-right">Actions</th>
               </tr>
@@ -336,7 +257,7 @@
           </table>
         </div>
         <div id="tableEmpty" class="hidden p-10 text-center text-slate-500 text-sm">
-          No active postdoc openings match your current filters.
+          No jobs match your current search or filter pill.
         </div>
       </div>
     </section>
@@ -353,31 +274,31 @@
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="ban" class="w-5 h-5 text-rose-500"></i> Rejected Jobs Log &amp; Exclusion Rules
           </h2>
-          <p class="text-sm text-slate-500 mt-0.5">
-            Every rejected role logs its reason &amp; rule pattern locally and pushes to your Google Sheet's <strong>Rejected Jobs Log</strong> tab when Apps Script is connected.
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Tracks rejected roles and pattern rules so future 9:00 AM IST searches skip incompatible listings.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportCSV('rejected')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <button onclick="exportCSV('rejected')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Rejected CSV
           </button>
-          <button onclick="openManualRejectModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition cursor-pointer">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Manual Exclusion
+          <button onclick="openManualRejectModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Exclusion Rule
           </button>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1000px]">
+          <table class="w-full text-left border-collapse min-w-[980px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
-                <th class="px-4 py-3.5">Date Logged</th>
-                <th class="px-4 py-3.5">Position Title</th>
+                <th class="px-4 py-3.5">Date</th>
+                <th class="px-4 py-3.5">Position Title / Rule</th>
                 <th class="px-4 py-3.5">PI / Lab</th>
                 <th class="px-4 py-3.5">Institution &amp; Location</th>
-                <th class="px-4 py-3.5">Rejection Reason</th>
-                <th class="px-4 py-3.5">Pattern / Rule</th>
+                <th class="px-4 py-3.5">Reason</th>
+                <th class="px-4 py-3.5">Pattern Tag</th>
                 <th class="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -385,182 +306,114 @@
           </table>
         </div>
         <div id="rejectedEmpty" class="hidden p-10 text-center text-slate-500 text-sm">
-          No rejected jobs logged yet. Click <strong>Reject</strong> on any active job to record it here.
+          No rejected jobs logged yet.
         </div>
       </div>
     </section>
 
     <!-- TAB 5: SYNC & RULES (v1.6) -->
     <section id="tab-rules" class="tab-panel hidden space-y-6">
-      <!-- Interactive Two-Way Sync Setup Box -->
-      <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Two-Way Google Sheets Sync Configuration -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold flex items-center gap-2">
-              <i data-lucide="arrow-left-right" class="w-5 h-5 text-emerald-400"></i> Two-Way Google Sheets Sync Setup
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <i data-lucide="arrow-left-right" class="w-5 h-5 text-emerald-400"></i> Two-Way Google Sheets Sync
             </h2>
-            <p class="text-xs text-slate-300 mt-0.5">Live CSV auto-read is already active. Connect your Apps Script Web App URL below to enable live write-back.</p>
+            <p class="text-xs text-slate-300 mt-0.5">Live CSV auto-pull + optional Apps Script Web App write-back (`mode: 'no-cors'`)</p>
           </div>
-          <span id="rulesWriteStatus" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">Read-Only Mode</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-400/30">Fallback Protected</span>
         </div>
 
         <div class="p-6 space-y-5">
-          <!-- Read URL (pre-wired) -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">1. Live Read Endpoint (Published CSV — Active)</label>
-            <input type="text" readonly value="https://docs.google.com/spreadsheets/d/e/2PACX-1vT3p5B_JKReMLy4qaPxMVtzdREZvETMdOKQTdlMUCuM06Nwq49uVDWiTcz64flvpArPjRJ9DRdcNoqh/pub?output=csv" class="w-full px-3 py-2 text-xs font-mono rounded-xl bg-slate-100 border border-slate-200 text-slate-600" />
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Published Google Sheet CSV URL (Auto-Pull)</label>
+            <input type="text" readonly value="https://docs.google.com/spreadsheets/d/e/2PACX-1vT3p5B_JKReMLy4qaPxMVtzdREZvETMdOKQTdlMUCuM06Nwq49uVDWiTcz64flvpArPjRJ9DRdcNoqh/pub?output=csv" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700" />
           </div>
 
-          <!-- Write URL Input -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">2. Live Write Endpoint (Google Apps Script Web App URL)</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Google Apps Script Web App URL (Write-Back Endpoint)</label>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="rulesAppsScriptInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-              <button onclick="saveAppsScriptUrlFromRules()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
-                Save Endpoint
-              </button>
+              <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <button onclick="saveAppsScriptUrl()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer shrink-0">Save Endpoint</button>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">Saved securely in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code> under <code class="bg-slate-100 px-1 rounded">kirti_apps_script_url</code>.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Whenever you change a status, edit/add/reject a job, or drag a Kanban card, this URL receives a POST update automatically.</p>
           </div>
 
-          <!-- Ready-made Code.gs -->
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">3. Ready-Made Google Apps Script (<code class="lowercase">Code.gs</code>)</label>
-              <button onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Ready-to-Copy Google Apps Script (`Code.gs`)</span>
+              <button onclick="copyCodeGs()" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code.gs
               </button>
             </div>
-            <pre id="appsScriptCode" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed max-h-64 overflow-y-auto">// Paste into Extensions > Apps Script inside your Google Sheet
-// Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var activeSheet = ss.getSheetByName('Active Jobs') || ss.getSheets()[0];
-  var rejectedSheet = ss.getSheetByName('Rejected Jobs Log');
-  var data = JSON.parse(e.postData.contents);
-
-  var values = activeSheet.getDataRange().getValues();
-  var headerRowIdx = -1;
-  for (var i = 0; i < values.length; i++) {
-    if (values[i].join(' ').toLowerCase().indexOf('position title') !== -1) {
-      headerRowIdx = i;
-      break;
-    }
-  }
-  if (headerRowIdx === -1) return ContentService.createTextOutput('Header not found');
-
-  var headers = values[headerRowIdx].map(function(h) { return String(h).trim().toLowerCase(); });
-  var titleCol = headers.findIndex(function(h) { return h.indexOf('position title') !== -1; });
-  var statusCol = headers.findIndex(function(h) { return h.indexOf('status') !== -1; });
-
-  if (data.action === 'add' && data.row) {
-    activeSheet.appendRow([
-      data.row.title, data.row.pi, data.row.institution, data.row.location,
-      data.row.fit, data.row.deadlineLabel || data.row.deadline,
-      data.row.salary, data.row.visa, data.row.requirements, data.row.link,
-      data.row.status || 'To Review'
-    ]);
-    return ContentService.createTextOutput('Added');
-  }
-
-  for (var r = headerRowIdx + 1; r < values.length; r++) {
-    if (String(values[r][titleCol]).trim() === String(data.positionTitle).trim()) {
-      if (data.action === 'status' && statusCol !== -1) {
-        activeSheet.getRange(r + 1, statusCol + 1).setValue(data.status);
-      } else if (data.action === 'edit' && data.row) {
-        activeSheet.getRange(r + 1, 1, 1, 11).setValues([[
-          data.row.title, data.row.pi, data.row.institution, data.row.location,
-          data.row.fit, data.row.deadlineLabel || data.row.deadline,
-          data.row.salary, data.row.visa, data.row.requirements, data.row.link,
-          data.row.status
-        ]]);
-      } else if (data.action === 'reject') {
-        if (statusCol !== -1) activeSheet.getRange(r + 1, statusCol + 1).setValue('Rejected');
-        if (rejectedSheet) {
-          rejectedSheet.appendRow([
-            new Date().toISOString().split('T')[0], data.positionTitle,
-            data.pi || '', data.institution || '', data.location || '',
-            data.rejectionReason || '', data.pattern || 'Other', data.link || ''
-          ]);
+            <pre id="codeGsSnippet" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (payload.action === 'reject') {
+      var rej = ss.getSheetByName('Rejected Jobs Log') || ss.insertSheet('Rejected Jobs Log');
+      rej.appendRow([new Date().toISOString().split('T')[0], payload.title, payload.pi, payload.institution, payload.location, payload.reason, payload.rule, payload.link || '']);
+    } else if (payload.action === 'add') {
+      var act = ss.getSheetByName('Active Jobs');
+      act.appendRow([payload.title, payload.pi, payload.institution, payload.location, payload.fit, payload.deadline, payload.salary, payload.visa, payload.requirements, payload.link, payload.status]);
+    } else if (payload.action === 'updateStatus' || payload.action === 'edit') {
+      var sheet = ss.getSheetByName('Active Jobs');
+      var data = sheet.getDataRange().getValues();
+      for (var i = 0; i < data.length; i++) {
+        if (String(data[i][0]).trim() === String(payload.title).trim()) {
+          if (payload.status) sheet.getRange(i + 1, 11).setValue(payload.status);
+          break;
         }
       }
-      break;
     }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput('OK');
 }</pre>
-            <p class="text-[11px] text-slate-500 mt-1.5">
-              Quick steps: Open your Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong> &rarr; paste code &rarr; <strong>Deploy &rarr; New deployment &rarr; Web app</strong> &rarr; Execute as <em>Me</em> &rarr; Who has access: <em>Anyone</em> &rarr; copy the Web App URL and paste it above.
-            </p>
           </div>
         </div>
       </div>
 
-      <!-- Master Instructions v1.6 Summary -->
+      <!-- Master Instructions v1.6 -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-slate-900">Master Instructions Summary (v1.6)</h2>
-          <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Daily at 9:00 AM IST</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <h2 class="text-lg font-bold text-slate-900">Finalized Master Instructions (v1.6)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-slate-700">
           <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-1">
-            <h3 class="font-bold text-indigo-900">Priority Countries (Always Top)</h3>
-            <p class="text-indigo-800">Germany, Canada, Australia, Brazil, Japan, UK</p>
-            <p class="text-slate-600 pt-1"><strong>Other Global:</strong> All other countries worldwide (outside India)</p>
-            <p class="text-rose-600 font-semibold">Excluded: India</p>
+            <h3 class="font-bold text-indigo-900">Geography &amp; Ranking</h3>
+            <p><strong>Priority (Ranked First):</strong> Germany, Canada, Australia, Brazil, Japan, UK</p>
+            <p><strong>Other Global:</strong> All other countries worldwide</p>
+            <p><strong>Excluded:</strong> <span class="text-rose-600 font-semibold">India</span></p>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <h3 class="font-bold text-slate-900">Research Focus &amp; Exclusions</h3>
-            <p class="text-slate-700">Biocatalysis (enzymes/CALB), Electro-organic synthesis, Bio-electrocatalysis; optional transition metal catalysis.</p>
-            <p class="text-rose-600 font-semibold pt-1">Exclude: Purely computational / DFT</p>
+            <h3 class="font-bold text-slate-900">Research &amp; Keywords</h3>
+            <p><strong>Primary:</strong> Biocatalysis (lipases/CALB), Electro-organic Synthesis, Bio-electrocatalysis</p>
+            <p><strong>Optional:</strong> Transition Metal Catalysis</p>
+            <p><strong>Excluded:</strong> Purely Computational / DFT</p>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <h3 class="font-bold text-slate-900">Visa, Language &amp; Start</h3>
-            <p class="text-slate-700">Visa sponsorship required (only exclude explicit local-only listings). English-speaking labs only. ASAP start.</p>
+            <h3 class="font-bold text-slate-900">Schedule &amp; Visa</h3>
+            <p><strong>Cadence:</strong> Daily at 9:00 AM IST</p>
+            <p><strong>Visa:</strong> Sponsorship required (exclude local-only)</p>
+            <p><strong>Language &amp; Start:</strong> English only &bull; ASAP</p>
           </div>
         </div>
       </div>
 
-      <!-- 10 Monitored Target Job Boards -->
+      <!-- 10 Monitored Job Boards -->
       <div class="space-y-3">
-        <h2 class="text-lg font-bold text-slate-900 px-1">Monitored Target Job Boards (10)</h2>
+        <h2 class="text-lg font-bold text-slate-900 px-1">10 Monitored Target Job Boards</h2>
         <div id="jobBoardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
       </div>
     </section>
-
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    Kirti Singh &mdash; International Postdoc Search Dashboard &bull; Master Instructions v1.6 &bull; Two-Way Google Sheets Sync
+    Kirti Singh &mdash; International Postdoc Search Dashboard (v1.6) &bull; Always loads 9 fallback jobs &bull; Saved in <code class="bg-slate-100 px-1 rounded">kirti_postdoc_dashboard_v1_6_fixed</code>
   </footer>
 
-  <!-- MODAL: Sync Settings (Quick Apps Script Config) -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <i data-lucide="settings-2" class="w-4 h-4 text-indigo-600"></i> Two-Way Sync Settings
-        </h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Sheet Write Endpoint (Apps Script Web App URL)</label>
-          <input id="modalAppsScriptInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1.5">Need the ready-made <code class="bg-slate-100 px-1 rounded">Code.gs</code> script? Open the <strong>Sync &amp; Rules (v1.6)</strong> tab and click <strong>Copy Code.gs</strong>.</p>
-        </div>
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <button onclick="resetToFallback()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset to 9 Fallback Jobs</button>
-          <div class="flex gap-2">
-            <button onclick="closeSettingsModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
-            <button onclick="saveAppsScriptUrlFromModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer">Save</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Add / Edit Active Job -->
+  <!-- MODAL: Add / Edit Job -->
   <div id="jobModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -587,14 +440,6 @@ function doPost(e) {
             <input id="fLocation" required type="text" placeholder="e.g., Germany - Munich" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Country *</label>
-            <input id="fCountry" required type="text" placeholder="e.g., Germany" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Deadline (YYYY-MM-DD)</label>
-            <input id="fDeadline" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-          </div>
-          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
             <select id="fStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
               <option value="To Review">To Review</option>
@@ -609,150 +454,150 @@ function doPost(e) {
             <input id="fFit" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Deadline Label / Date</label>
+            <input id="fDeadline" type="text" placeholder="e.g., Jan 30, 2027" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Salary / Funding</label>
             <input id="fSalary" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Visa / Work Auth Notes</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Visa Notes</label>
             <input id="fVisa" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Direct Application Link</label>
+            <input id="fLink" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Key Requirements</label>
             <input id="fRequirements" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Direct Application Link</label>
-            <input id="fLink" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-          </div>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeJobModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer">Save &amp; Push</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer">Save Job</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Reject Job / Manual Exclusion -->
+  <!-- MODAL: Reject Job / Exclusion Rule -->
   <div id="rejectModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-rose-50">
-        <h3 id="rejectModalTitle" class="text-base font-bold text-rose-900 flex items-center gap-2">
-          <i data-lucide="ban" class="w-4 h-4 text-rose-600"></i> Reject Job &amp; Log Exclusion
-        </h3>
-        <button onclick="closeRejectModal()" class="p-1 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 id="rejectModalTitle" class="text-base font-bold text-rose-900 flex items-center gap-2"><i data-lucide="ban" class="w-4 h-4 text-rose-600"></i> Reject Job &amp; Log Rule</h3>
+        <button onclick="closeRejectModal()" class="p-1 rounded-lg text-rose-400 hover:text-rose-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="rejectForm" class="p-6 space-y-4">
         <input type="hidden" id="rejSourceJobId" />
         <div id="rejManualFields" class="hidden space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Position Title / Topic *</label>
-            <input id="rejTitle" type="text" placeholder="e.g., Pure DFT Modeling" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-          </div>
+          <input id="rejTitle" type="text" placeholder="Position Title or Topic *" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">PI / Lab</label>
-              <input id="rejPI" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
-              <input id="rejLocation" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            </div>
+            <input id="rejPI" type="text" placeholder="PI / Lab (optional)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            <input id="rejLocation" type="text" placeholder="Institution / Location" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
           </div>
         </div>
         <div id="rejJobPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Pattern / Rule to Remember *</label>
-          <select id="rejRule" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none">
-            <option value="Exclude Topic">Exclude Topic</option>
-            <option value="Exclude PI">Exclude PI</option>
-            <option value="Local Only">Local Only (No Visa Sponsorship)</option>
-            <option value="Too Computational">Too Computational</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Rejection Reason *</label>
-          <textarea id="rejReason" required rows="3" placeholder="Why are you rejecting this role?" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
+        <select id="rejRule" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+          <option value="Exclude Topic">Exclude Topic</option>
+          <option value="Exclude PI">Exclude PI</option>
+          <option value="Local Only">Local Only (No Visa)</option>
+          <option value="Too Computational">Too Computational</option>
+          <option value="Other">Other</option>
+        </select>
+        <textarea id="rejReason" required rows="3" placeholder="Why are you rejecting this job or excluding this pattern?" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
           <button type="button" onclick="closeRejectModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">Reject &amp; Push</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">Confirm &amp; Log</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- MODAL: Paste Markdown Table -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900">Paste Daily Markdown Table</h3>
+        <button onclick="closePasteModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <textarea id="pasteInput" rows="7" placeholder="| Position Title | PI / Lab | Institution | Location | Research Fit | Deadline | Salary | Visa | Requirements | Link |" class="w-full p-3 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="closePasteModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button onclick="parseAndImportMarkdown()" class="px-5 py-2 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer">Parse &amp; Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT3p5B_JKReMLy4qaPxMVtzdREZvETMdOKQTdlMUCuM06Nwq49uVDWiTcz64flvpArPjRJ9DRdcNoqh/pub?output=csv';
-    const STORAGE_ACTIVE = 'kirti_postdoc_v16_active';
-    const STORAGE_REJECTED = 'kirti_postdoc_v16_rejected';
-    const STORAGE_SCRIPT_URL = 'kirti_apps_script_url';
+    const STORAGE_KEY_ACTIVE = 'kirti_postdoc_dashboard_v1_6_fixed';
+    const STORAGE_KEY_REJECTED = 'kirti_postdoc_rejected_v1_6_fixed';
+    const STORAGE_KEY_SCRIPT = 'kirti_apps_script_url';
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT3p5B_JKReMLy4qaPxMVtzdREZvETMdOKQTdlMUCuM06Nwq49uVDWiTcz64flvpArPjRJ9DRdcNoqh/pub?output=csv';
 
     const PRIORITY_COUNTRIES = ['Germany', 'Canada', 'Australia', 'Brazil', 'Japan', 'UK'];
     const ACTIVE_STATUSES = ['To Review', 'Preparing', 'Applied', 'Interview', 'Offer'];
     const ALL_STATUSES = ['To Review', 'Preparing', 'Applied', 'Interview', 'Offer', 'Rejected'];
 
     const TARGET_BOARDS = [
-      { name: 'LinkedIn', url: 'https://www.linkedin.com/jobs/', desc: 'Global postdoc & R&D alerts.', tag: 'Added v1.4' },
-      { name: 'Indeed', url: 'https://www.indeed.com/', desc: 'Broad academic & national lab search.', tag: 'Added v1.4' },
-      { name: 'Nature Careers', url: 'https://www.nature.com/naturecareers/', desc: 'High-impact global postdoc roles.', tag: 'Global' },
-      { name: 'Science Careers', url: 'https://jobs.sciencecareers.org/', desc: 'AAAS-backed chemistry listings.', tag: 'Global' },
-      { name: 'EURAXESS', url: 'https://euraxess.ec.europa.eu/jobs/search', desc: 'EU portal (Germany, UK, Austria).', tag: 'Europe' },
-      { name: 'Academic Positions', url: 'https://academicpositions.com/', desc: 'European & global fellowships.', tag: 'Global' },
-      { name: 'Jobs.ac.uk', url: 'https://www.jobs.ac.uk/', desc: 'Primary UK university portal.', tag: 'UK' },
-      { name: 'Interfolio', url: 'https://www.interfolio.com/', desc: 'North America & UK searches.', tag: 'Canada / Global' },
-      { name: 'HigherEdJobs', url: 'https://www.higheredjobs.com/', desc: 'Academic chemistry openings.', tag: 'North America' },
-      { name: 'FindAPostDoc', url: 'https://www.findapostdoc.com/', desc: 'Funded postdoc database.', tag: 'Global' }
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/jobs/', tag: 'Industry & Academic' },
+      { name: 'Indeed', url: 'https://www.indeed.com/', tag: 'Global' },
+      { name: 'Nature Careers', url: 'https://www.nature.com/naturecareers/', tag: 'Global' },
+      { name: 'Science Careers', url: 'https://jobs.sciencecareers.org/', tag: 'Global' },
+      { name: 'EURAXESS', url: 'https://euraxess.ec.europa.eu/jobs/search', tag: 'Europe / DE' },
+      { name: 'Academic Positions', url: 'https://academicpositions.com/', tag: 'Europe' },
+      { name: 'Jobs.ac.uk', url: 'https://www.jobs.ac.uk/', tag: 'UK' },
+      { name: 'Interfolio', url: 'https://www.interfolio.com/', tag: 'Global' },
+      { name: 'HigherEdJobs', url: 'https://www.higheredjobs.com/', tag: 'North America' },
+      { name: 'FindAPostDoc', url: 'https://www.findapostdoc.com/', tag: 'Global' }
     ];
 
-    // Fallback dataset of 9 active openings (strictly ranked Priority Countries first per v1.6)
-    const FALLBACK_ACTIVE_JOBS = [
+    const FALLBACK_9_JOBS = [
       {
-        id: 'fb-1',
-        title: 'Postdoctoral Research Associate in Chemical Biology and Biocatalysis (Ref: 190563)',
-        pi: 'Prof. Yujia Qing & Dr. Yizhi Yuan',
-        institution: 'University of Oxford (Chemistry Research Laboratory)',
-        location: 'UK – Oxford',
-        country: 'UK',
-        priority: true,
-        fit: 'Biocatalysis, enzyme engineering & design, organic chemistry',
-        deadline: '2027-01-18',
-        deadlineLabel: 'Jan 18, 2027',
-        salary: 'Grade 7: £40,178 – £48,700/yr',
-        visa: 'Open internationally',
-        requirements: 'PhD/DPhil in Chemistry/Chemical Biology; biocatalysis',
-        link: 'https://www.jobs.ac.uk/job/DUB603/postdoctoral-research-associate-in-chemical-biology-and-biocatalysis',
-        status: 'To Review'
-      },
-      {
-        id: 'fb-2',
+        id: 'job-1',
         title: 'Postdoc Position in Enzyme Biocatalysis',
         pi: 'Dr. Jose Munoz (Department of Biosciences)',
         institution: 'Durham University',
-        location: 'UK – Durham',
-        country: 'UK',
-        priority: true,
-        fit: 'Enzyme biocatalysis, greener chemistry, bio-based polymers',
-        deadline: '2027-01-23',
-        deadlineLabel: 'Jan 23, 2027',
+        location: 'UK - Durham',
+        tier: 'Priority',
+        fit: 'Biocatalysis, enzyme engineering, bio-based polymers',
+        deadline: 'Jan 23, 2027 (URGENT)',
+        urgent: true,
         salary: 'Full-time, R2/R3 profile',
-        visa: 'Open internationally (EURAXESS)',
-        requirements: 'PhD; gene cloning, protein expression & CAZYme biochemistry',
+        visa: 'Open internationally',
+        requirements: 'PhD; gene cloning, protein expression & characterisation (CAZYme biochemistry)',
         link: 'https://euraxess.ec.europa.eu/jobs/486041',
         status: 'To Review'
       },
       {
-        id: 'fb-3',
-        title: 'Postdoctoral Researcher in Bioorganic & Medicinal Small-Molecule Chemistry',
+        id: 'job-2',
+        title: 'Postdoctoral Research Associate in Chemical Biology and Biocatalysis (Ref: 190563)',
+        pi: 'Prof. Yujia Qing & Dr. Yizhi Yuan',
+        institution: 'University of Oxford (Chemistry Research Laboratory)',
+        location: 'UK - Oxford',
+        tier: 'Priority',
+        fit: 'Biocatalysis, enzyme engineering & design, organic chemistry',
+        deadline: 'Jan 18, 2027 (URGENT)',
+        urgent: true,
+        salary: 'Grade 7: £40,178 – £48,700/yr',
+        visa: 'Open internationally',
+        requirements: 'PhD/DPhil in Chemistry/Chemical Biology/Biochemistry; biocatalysis & enzyme engineering',
+        link: 'https://www.jobs.ac.uk/job/DUB603/postdoctoral-research-associate-in-chemical-biology-and-biocatalysis',
+        status: 'To Review'
+      },
+      {
+        id: 'job-3',
+        title: 'Postdoctoral Researcher in Bioorganic and Medicinal Small-Molecule Chemistry',
         pi: 'See posting',
         institution: 'Leibniz-Institut für Pflanzenbiochemie (IPB)',
         location: 'Germany',
-        country: 'Germany',
-        priority: true,
+        tier: 'Priority',
         fit: 'Bioorganic chemistry, small-molecule organic synthesis',
-        deadline: '2027-01-06',
-        deadlineLabel: 'Jan 6, 2027',
+        deadline: 'Jan 6, 2027 (URGENT)',
+        urgent: true,
         salary: 'Not listed',
         visa: 'Open internationally',
         requirements: 'PhD in organic/bioorganic/medicinal chemistry',
@@ -760,33 +605,31 @@ function doPost(e) {
         status: 'To Review'
       },
       {
-        id: 'fb-4',
+        id: 'job-4',
         title: 'Postdoctoral Fellows (Molecular Bioelectronics & Electrochemical Sensing)',
         pi: 'Dr. Zhao (CZ Lab)',
         institution: 'University of Toronto',
-        location: 'Canada – Toronto',
-        country: 'Canada',
-        priority: true,
+        location: 'Canada - Toronto',
+        tier: 'Priority',
         fit: 'Electrochemistry, electrochemical sensing, organic synthesis',
-        deadline: '',
-        deadlineLabel: 'Rolling / Open',
-        salary: 'Fellowship-supported (CPRA, Mitacs)',
+        deadline: 'Rolling / Open',
+        urgent: false,
+        salary: 'Fellowship-supported (CPRA, Mitacs, UofT)',
         visa: 'International fellowship applicants welcomed',
-        requirements: 'PhD in chemistry/related; CV, cover letter, 2 refs',
+        requirements: 'PhD in chemistry/related; CV, cover letter, 2 references',
         link: 'https://www.czzhao.com/join',
         status: 'To Review'
       },
       {
-        id: 'fb-5',
-        title: 'Project Assistant Professor or Postdoctoral Researcher (Decarbonized Society)',
+        id: 'job-5',
+        title: 'Project Assistant Professor or Postdoctoral Researcher (Decarbonized Society / Electrochemistry)',
         pi: 'JST-CREST Project Group',
         institution: 'Nagoya University',
-        location: 'Japan – Nagoya',
-        country: 'Japan',
-        priority: true,
+        location: 'Japan - Nagoya',
+        tier: 'Priority',
         fit: 'Electrochemistry, sustainable chemistry',
-        deadline: '',
-        deadlineLabel: 'Rolling / Check portal',
+        deadline: 'Rolling / Check portal',
+        urgent: false,
         salary: 'JST-CREST funded',
         visa: 'Open internationally',
         requirements: 'PhD in Chemistry or related field',
@@ -794,67 +637,63 @@ function doPost(e) {
         status: 'To Review'
       },
       {
-        id: 'fb-6',
+        id: 'job-6',
         title: 'Postdoc: Transformations of Renewable Derived Building Blocks Using C-C Forming Enzymes (PD 3.13)',
         pi: 'Univ.-Prof. Wolfgang Kroutil',
         institution: 'Cluster of Excellence Circular Bioengineering / University of Graz',
-        location: 'Austria (Graz)',
-        country: 'Austria',
-        priority: false,
-        fit: 'Biocatalysis, asymmetric oxidative C-C bond formation',
-        deadline: '2027-01-03',
-        deadlineLabel: 'Jan 3, 2027',
-        salary: 'B1 salary group (Austrian collective)',
-        visa: 'Open internationally; English required',
-        requirements: 'PhD in biocatalysis/chemistry; organic synthesis & enzymes',
+        location: 'Austria - Graz',
+        tier: 'Other Global',
+        fit: 'Biocatalysis, asymmetric oxidative C-C bond formation, chemoenzymatic cascades',
+        deadline: 'Jan 3, 2027 (URGENT)',
+        urgent: true,
+        salary: 'B1 salary group (Austrian collective agreement)',
+        visa: 'Open internationally; English proficiency required',
+        requirements: 'PhD in biocatalysis/chemistry/biotech; organic synthesis & enzyme experience',
         link: 'https://euraxess.ec.europa.eu/jobs/481951',
         status: 'To Review'
       },
       {
-        id: 'fb-7',
-        title: 'Postdoctoral Appointee: Organic Electrochemist',
+        id: 'job-7',
+        title: 'Postdoctoral Appointee: Organic Electrochemist (via Indeed)',
         pi: 'Applied Materials Division',
         institution: 'Argonne National Laboratory',
-        location: 'USA – Lemont, IL',
-        country: 'USA',
-        priority: false,
+        location: 'USA - Lemont, IL',
+        tier: 'Other Global',
         fit: 'Organic electrochemistry, organic synthesis, electrochemical testing',
-        deadline: '',
-        deadlineLabel: 'Rolling / Open',
+        deadline: 'Rolling / Open',
+        urgent: false,
         salary: '$72,879 – $121,465/yr',
         visa: 'Verify visa sponsorship on portal',
-        requirements: 'PhD in Organic Chemistry / Electrochemistry',
+        requirements: 'PhD in Organic Chemistry / Electrochemistry; hands-on organic synthesis & electrochemical testing',
         link: 'https://www.indeed.com/q-postdoctoral-organic-synthesis-jobs.html',
         status: 'To Review'
       },
       {
-        id: 'fb-8',
+        id: 'job-8',
         title: 'Funded Postdoctoral Positions in Biocatalysis and Organic Synthesis',
         pi: 'See posting',
         institution: 'Purdue University',
-        location: 'USA – West Lafayette, IN',
-        country: 'USA',
-        priority: false,
+        location: 'USA - West Lafayette, IN',
+        tier: 'Other Global',
         fit: 'Biocatalysis, organic synthesis',
-        deadline: '2027-04-22',
-        deadlineLabel: 'Apr 22, 2027',
+        deadline: 'Apr 22, 2027',
+        urgent: false,
         salary: 'Funded postdoctoral position',
-        visa: 'Verify visa status on portal',
-        requirements: 'PhD in Chemistry; biocatalysis & organic synthesis',
-        link: 'https://www.owlindex.com/service-explorer/postdoc-explorer/details/0af75ad3-be2d-4f29-a3c6-54f2d4fc4f49/',
+        visa: 'Open internationally; verify visa status on portal',
+        requirements: 'PhD in Chemistry / related field; biocatalysis & organic synthesis',
+        link: 'https://www.owlindex.com/service-explorer/postdoc-explorer/details/0af75ad3-be2d-4f29-a3c6-54f2d4fc4f49/?category-drop=ae86d415-7102-40f4-8182-c022effb36c9',
         status: 'To Review'
       },
       {
-        id: 'fb-9',
-        title: 'Postdoctoral Scholar - Chemistry (Biocatalysis & Synthetic Chemistry)',
+        id: 'job-9',
+        title: 'Postdoctoral Scholar - Chemistry (biocatalysis and synthetic chemistry)',
         pi: 'See posting',
         institution: 'Listed via World-Wide.org',
         location: 'International (outside India)',
-        country: 'International',
-        priority: false,
+        tier: 'Other Global',
         fit: 'Biocatalysis, synthetic organic chemistry, enzyme studies',
-        deadline: '',
-        deadlineLabel: 'Rolling (until filled)',
+        deadline: 'Rolling / Open',
+        urgent: false,
         salary: 'Not listed',
         visa: 'Not restricted to locals',
         requirements: 'PhD in chemistry; organic synthesis & enzyme studies',
@@ -863,316 +702,130 @@ function doPost(e) {
       }
     ];
 
+    const INITIAL_REJECTED_EXAMPLES = [
+      {
+        id: 'rej-ex-1',
+        dateLogged: '2026-12-24',
+        title: '[Example] Postdoc in Pure DFT Enzyme Modeling',
+        pi: 'Example Group',
+        institution: 'Example University',
+        location: 'Europe',
+        reason: 'Purely computational/DFT role with no wet-lab organic synthesis.',
+        rule: 'Too Computational',
+        link: '',
+        originalJob: null
+      },
+      {
+        id: 'rej-ex-2',
+        dateLogged: '2026-12-24',
+        title: '[Example] National Lab Fellow (US Citizens Only)',
+        pi: 'Example Division',
+        institution: 'Example National Lab',
+        location: 'USA',
+        reason: 'Requires existing work authorization / no visa sponsorship.',
+        rule: 'Local Only',
+        link: '',
+        originalJob: null
+      }
+    ];
+
     let activeJobs = [];
     let rejectedJobs = [];
-    let currentTab = 'overview';
-    let sortCol = 'tier';
-    let sortAsc = true;
+    let activePill = 'all';
     let draggedId = null;
 
-    // ─── Storage & Helpers ─────────────────────────────────────────────
-    function getAppsScriptUrl() {
-      return (localStorage.getItem(STORAGE_SCRIPT_URL) || '').trim();
+    function detectTier(location) {
+      const loc = (location || '').toLowerCase();
+      return PRIORITY_COUNTRIES.some(c => loc.includes(c.toLowerCase())) ? 'Priority' : 'Other Global';
     }
 
-    function updateWriteEndpointUI() {
-      const url = getAppsScriptUrl();
-      const banner = document.getElementById('writeBanner');
-      const statusBadge = document.getElementById('rulesWriteStatus');
-      const rulesInput = document.getElementById('rulesAppsScriptInput');
-      const modalInput = document.getElementById('modalAppsScriptInput');
-
-      if (rulesInput) rulesInput.value = url;
-      if (modalInput) modalInput.value = url;
-
-      if (url) {
-        banner.classList.add('hidden');
-        statusBadge.textContent = 'Two-Way Write Active';
-        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
-      } else {
-        banner.classList.remove('hidden');
-        statusBadge.textContent = 'Read-Only Mode';
-        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
-      }
-    }
-
-    function setSyncPill(state, text) {
-      const dot = document.getElementById('syncStatusDot');
-      const txt = document.getElementById('syncStatusText');
-      txt.textContent = text;
-      if (state === 'live') dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      else if (state === 'syncing') dot.className = 'w-2 h-2 rounded-full bg-amber-400 pulse-dot';
-      else dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-    }
-
-    function showToast(msg, isWarn = false) {
-      const t = document.getElementById('toast');
-      const icon = document.getElementById('toastIcon');
-      document.getElementById('toastMsg').textContent = msg;
-      icon.setAttribute('data-lucide', isWarn ? 'alert-circle' : 'check-circle-2');
-      icon.className = `w-4 h-4 shrink-0 ${isWarn ? 'text-amber-400' : 'text-emerald-400'}`;
-      lucide.createIcons();
-      t.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3600);
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem(STORAGE_ACTIVE, JSON.stringify(activeJobs));
-        localStorage.setItem(STORAGE_REJECTED, JSON.stringify(rejectedJobs));
-      } catch (e) { console.error(e); }
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function detectCountry(loc) {
-      const l = String(loc || '').trim();
-      for (const p of PRIORITY_COUNTRIES) {
-        if (l.toLowerCase().includes(p.toLowerCase())) return p;
-      }
-      const lower = l.toLowerCase();
-      if (lower.includes('united kingdom') || lower.includes('england') || lower.includes('scotland')) return 'UK';
-      if (lower.includes('usa') || lower.includes('united states')) return 'USA';
-      if (lower.includes('austria')) return 'Austria';
-      if (lower.includes('switzerland')) return 'Switzerland';
-      if (lower.includes('netherlands')) return 'Netherlands';
-      if (lower.includes('france')) return 'France';
-      if (lower.includes('singapore')) return 'Singapore';
-      return l.split(/[–—,-(]/)[0].trim() || 'International';
-    }
-
-    function isPriority(country, location) {
-      const hay = `${country || ''} ${location || ''}`.toLowerCase();
-      return PRIORITY_COUNTRIES.some(c => hay.includes(c.toLowerCase())) || hay.includes('united kingdom');
-    }
-
-    function parseIsoDate(str) {
-      if (!str) return '';
-      const iso = String(str).match(/\b(\d{4}-\d{2}-\d{2})\b/);
-      if (iso) return iso[1];
-      const d = new Date(str);
-      if (!isNaN(d.getTime()) && d.getFullYear() >= 2025) {
-        return d.toISOString().split('T')[0];
-      }
-      return '';
+    function isIndiaExcluded(location) {
+      return /\bindia\b/i.test(location || '') && !/outside india/i.test(location || '');
     }
 
     function isUrgentJob(j) {
-      if (!j.deadline) return /urgent/i.test(j.deadlineLabel || '');
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(j.deadline + 'T00:00:00');
-      if (isNaN(target.getTime())) return false;
-      const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-      return diff >= 0 && diff <= 30;
-    }
-
-    // ─── Robust RFC-4180 CSV Parser ────────────────────────────────────
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let field = '';
-      let inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        const next = text[i + 1];
-        if (inQuotes) {
-          if (c === '"' && next === '"') { field += '"'; i++; }
-          else if (c === '"') { inQuotes = false; }
-          else { field += c; }
-        } else {
-          if (c === '"') { inQuotes = true; }
-          else if (c === ',') { row.push(field.trim()); field = ''; }
-          else if (c === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
-          else if (c === '\n' || c === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
-          else { field += c; }
-        }
+      if (j.urgent) return true;
+      const d = (j.deadline || '').toLowerCase();
+      if (d.includes('urgent')) return true;
+      const parsed = Date.parse(j.deadline);
+      if (!isNaN(parsed)) {
+        const diff = Math.ceil((parsed - Date.now()) / (1000 * 60 * 60 * 24));
+        return diff >= 0 && diff <= 30;
       }
-      if (field.length > 0 || row.length > 0) { row.push(field.trim()); rows.push(row); }
-      return rows;
+      return false;
     }
 
-    // ─── LIVE READ: Auto-Pull from Published Google Sheets CSV ─────────
-    async function syncFromGoogleSheet(manual = false) {
-      setSyncPill('syncing', 'Syncing...');
-      const icon = document.getElementById('syncBtnIcon');
-      if (icon) icon.classList.add('animate-spin');
+    // Strict v1.6 Priority-First Sorting
+    function sortPriorityFirst(list) {
+      return [...list].sort((a, b) => {
+        const aP = (a.tier || detectTier(a.location)) === 'Priority' ? 0 : 1;
+        const bP = (b.tier || detectTier(b.location)) === 'Priority' ? 0 : 1;
+        if (aP !== bP) return aP - bP;
+        const aU = isUrgentJob(a) ? 0 : 1;
+        const bU = isUrgentJob(b) ? 0 : 1;
+        return aU - bU;
+      });
+    }
 
+    function loadState() {
       try {
-        const res = await fetch(LIVE_CSV_URL + '&_ts=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const csvText = await res.text();
-        const rows = parseCSV(csvText);
-
-        // Scan to find actual header row containing "Position Title"
-        let headerIdx = -1;
-        for (let i = 0; i < rows.length; i++) {
-          if (rows[i].some(cell => /position\s*title/i.test(cell))) {
-            headerIdx = i;
-            break;
-          }
-        }
-        if (headerIdx === -1) throw new Error('Header row "Position Title" not found in CSV');
-
-        const headers = rows[headerIdx].map(h => h.toLowerCase().trim());
-        const colIdx = (pattern) => headers.findIndex(h => pattern.test(h));
-
-        const iTitle = colIdx(/position\s*title/);
-        const iPI = colIdx(/\bpi\b|lab/);
-        const iInst = colIdx(/institution/);
-        const iLoc = colIdx(/location|country/);
-        const iFit = colIdx(/research\s*fit|keyword/);
-        const iDead = colIdx(/deadline/);
-        const iSal = colIdx(/salary|funding/);
-        const iVisa = colIdx(/visa|work\s*auth/);
-        const iReq = colIdx(/requirement/);
-        const iLink = colIdx(/link|url/);
-        const iStatus = colIdx(/status/);
-
-        const parsedActive = [];
-        for (let r = headerIdx + 1; r < rows.length; r++) {
-          const cols = rows[r];
-          const title = (cols[iTitle] || '').trim();
-          if (!title) continue;
-
-          const statusVal = (iStatus !== -1 && cols[iStatus]) ? cols[iStatus].trim() : 'To Review';
-          if (/^rejected$/i.test(statusVal)) continue;
-
-          const loc = iLoc !== -1 ? (cols[iLoc] || 'International') : 'International';
-          const country = detectCountry(loc);
-          const rawDead = iDead !== -1 ? (cols[iDead] || '') : '';
-          const linkRaw = iLink !== -1 ? (cols[iLink] || '') : '';
-          const mdLink = linkRaw.match(/\((https?:\/\/[^\s)]+)\)/);
-          const cleanLink = mdLink ? mdLink[1] : (linkRaw.startsWith('http') ? linkRaw : '');
-
-          parsedActive.push({
-            id: 'csv-' + r + '-' + title.slice(0, 12).replace(/\W/g, ''),
-            title,
-            pi: iPI !== -1 ? (cols[iPI] || 'See posting') : 'See posting',
-            institution: iInst !== -1 ? (cols[iInst] || '') : '',
-            location: loc,
-            country,
-            priority: isPriority(country, loc),
-            fit: iFit !== -1 ? (cols[iFit] || '') : '',
-            deadline: parseIsoDate(rawDead),
-            deadlineLabel: rawDead || 'Rolling / Open',
-            salary: iSal !== -1 ? (cols[iSal] || 'Not listed') : 'Not listed',
-            visa: iVisa !== -1 ? (cols[iVisa] || '') : '',
-            requirements: iReq !== -1 ? (cols[iReq] || '') : '',
-            link: cleanLink,
-            status: ACTIVE_STATUSES.includes(statusVal) ? statusVal : 'To Review'
-          });
-        }
-
-        if (parsedActive.length > 0) {
-          activeJobs = parsedActive;
-          saveLocal();
-          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          setSyncPill('live', `Live Synced (${timeStr})`);
-          document.getElementById('cardLastSync').textContent = `Synced ${timeStr}`;
-          if (manual) showToast(`Synced ${activeJobs.length} live jobs from Google Sheet`);
+        const saved = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        const parsed = saved ? JSON.parse(saved) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          activeJobs = sortPriorityFirst(parsed);
         } else {
-          throw new Error('Zero active rows parsed');
+          activeJobs = sortPriorityFirst(FALLBACK_9_JOBS);
+          saveState();
         }
-      } catch (err) {
-        console.warn('CSV fetch failed, using cached/fallback data:', err);
-        setSyncPill('offline', 'Offline / Cached');
-        document.getElementById('cardLastSync').textContent = 'Using cached data';
-        if (manual) showToast('Could not reach live CSV — showing cached jobs', true);
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-        populateCountryFilter();
-        renderAll();
-      }
-    }
-
-    // ─── LIVE WRITE: Push Changes via Apps Script Web App URL ──────────
-    async function pushToGoogleSheet(payload, successMsg) {
-      const url = getAppsScriptUrl();
-      if (!url) {
-        showToast('Saved locally — add Apps Script URL to push to Sheet', true);
-        return;
-      }
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        showToast(successMsg || 'Pushed update to Google Sheet');
+        const savedRej = localStorage.getItem(STORAGE_KEY_REJECTED);
+        rejectedJobs = savedRej ? JSON.parse(savedRej) : [...INITIAL_REJECTED_EXAMPLES];
       } catch (e) {
-        console.error('Sheet push error:', e);
-        showToast('Saved locally — Sheet push failed (check Web App URL)', true);
+        activeJobs = sortPriorityFirst(FALLBACK_9_JOBS);
+        rejectedJobs = [...INITIAL_REJECTED_EXAMPLES];
       }
+      const savedScript = localStorage.getItem(STORAGE_KEY_SCRIPT) || '';
+      const el = document.getElementById('appsScriptUrlInput');
+      if (el) el.value = savedScript;
     }
 
-    // ─── Filtering & Strict Priority-First Sorting (v1.6) ──────────────
-    function populateCountryFilter() {
-      const sel = document.getElementById('countryFilter');
-      const current = sel.value;
-      const countries = [...new Set(activeJobs.map(j => j.country || 'Other'))];
-      countries.sort((a, b) => {
-        const ap = PRIORITY_COUNTRIES.includes(a) ? 0 : 1;
-        const bp = PRIORITY_COUNTRIES.includes(b) ? 0 : 1;
-        if (ap !== bp) return ap - bp;
-        return a.localeCompare(b);
-      });
-      sel.innerHTML = `<option value="All">All Countries</option>` +
-        countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}${PRIORITY_COUNTRIES.includes(c) ? ' ★' : ''}</option>`).join('');
-      if (countries.includes(current)) sel.value = current;
+    function saveState() {
+      if (!Array.isArray(activeJobs) || activeJobs.length === 0) return; // Never wipe to 0
+      try {
+        localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeJobs));
+        localStorage.setItem(STORAGE_KEY_REJECTED, JSON.stringify(rejectedJobs));
+      } catch (e) {}
     }
 
-    function getFilteredAndSorted() {
-      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-      const tier = document.getElementById('tierFilter')?.value || 'All';
-      const country = document.getElementById('countryFilter')?.value || 'All';
-      const status = document.getElementById('statusFilter')?.value || 'All';
-      const urgentOnly = document.getElementById('urgentToggle')?.checked || false;
-
-      const list = activeJobs.filter(j => {
-        if (q) {
-          const hay = `${j.title} ${j.pi} ${j.institution} ${j.location} ${j.fit} ${j.requirements}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        if (tier === 'Priority' && !j.priority) return false;
-        if (tier === 'Other' && j.priority) return false;
-        if (country !== 'All' && (j.country || '') !== country) return false;
-        if (status !== 'All' && j.status !== status) return false;
-        if (urgentOnly && !isUrgentJob(j)) return false;
-        return true;
-      });
-
-      list.sort((a, b) => {
-        // v1.6 Rule: ALWAYS keep Priority Countries pinned above Other Global
-        if (a.priority !== b.priority) return a.priority ? -1 : 1;
-
-        if (sortCol === 'tier') {
-          const da = a.deadline || '9999-12-31';
-          const db = b.deadline || '9999-12-31';
-          return sortAsc ? da.localeCompare(db) : db.localeCompare(da);
-        }
-        let va = (a[sortCol] || '').toString().toLowerCase();
-        let vb = (b[sortCol] || '').toString().toLowerCase();
-        if (sortCol === 'deadline') { va = a.deadline || '9999-12-31'; vb = b.deadline || '9999-12-31'; }
-        if (va < vb) return sortAsc ? -1 : 1;
-        if (va > vb) return sortAsc ? 1 : -1;
-        return 0;
-      });
-      return list;
+    function setSyncStatus(text, color = 'emerald') {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (!dot || !txt) return;
+      txt.textContent = text;
+      dot.className = `w-2 h-2 rounded-full bg-${color}-400`;
     }
 
-    function tierBadge(isP) {
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function tierBadge(job) {
+      const isP = (job.tier || detectTier(job.location)) === 'Priority';
       return isP
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">★ Priority Country</span>`
-        : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Other Global</span>`;
+        ? '<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">Priority Country</span>'
+        : '<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">Other Global</span>';
     }
 
     function statusClasses(st) {
-      const m = {
+      const map = {
         'To Review': 'bg-slate-100 text-slate-700 border-slate-200',
         'Preparing': 'bg-amber-50 text-amber-700 border-amber-200',
         'Applied': 'bg-blue-50 text-blue-700 border-blue-200',
@@ -1180,10 +833,167 @@ function doPost(e) {
         'Offer': 'bg-emerald-50 text-emerald-700 border-emerald-200',
         'Rejected': 'bg-rose-50 text-rose-700 border-rose-200'
       };
-      return m[st] || m['To Review'];
+      return map[st] || map['To Review'];
     }
 
-    // ─── Render Functions ──────────────────────────────────────────────
+    // Resilient CSV Parser
+    function parseCSVText(text) {
+      const rows = [];
+      let cur = '', row = [], inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cur = '';
+        } else { cur += ch; }
+      }
+      if (cur || row.length) {
+        row.push(cur.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    // Resilient CORS-safe Fetch Fallback Chain
+    async function syncFromGoogleSheet(manual = false) {
+      setSyncStatus('Syncing Sheet...', 'amber');
+      const urls = [
+        CSV_URL,
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(CSV_URL)
+      ];
+
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u, { cache: 'no-store' });
+          if (!resp.ok) continue;
+          const csvText = await resp.text();
+          const parsedRows = parseCSVText(csvText);
+
+          // Scan past title/scorecard rows to find "Position Title" header
+          const headerIdx = parsedRows.findIndex(r => r.some(c => /position\s*title/i.test(c)));
+          if (headerIdx === -1) continue;
+
+          const headers = parsedRows[headerIdx].map(h => h.toLowerCase());
+          const colIdx = (kw) => headers.findIndex(h => kw.test(h));
+          const iTitle = colIdx(/position\s*title/);
+          const iPI = colIdx(/pi|lab/);
+          const iInst = colIdx(/institution/);
+          const iLoc = colIdx(/location/);
+          const iFit = colIdx(/fit|keyword/);
+          const iDead = colIdx(/deadline/);
+          const iSal = colIdx(/salary|funding/);
+          const iVisa = colIdx(/visa|auth/);
+          const iReq = colIdx(/requirement/);
+          const iLink = colIdx(/link|url/);
+          const iStat = colIdx(/status/);
+
+          const imported = [];
+          for (let r = headerIdx + 1; r < parsedRows.length; r++) {
+            const cells = parsedRows[r];
+            const title = (cells[iTitle] || '').trim();
+            const loc = (iLoc >= 0 ? cells[iLoc] : '') || 'International';
+            if (!title || isIndiaExcluded(loc)) continue;
+
+            const stat = (iStat >= 0 && ALL_STATUSES.includes(cells[iStat])) ? cells[iStat] : 'To Review';
+            if (stat === 'Rejected') continue;
+
+            imported.push({
+              id: 'sheet-' + r + '-' + title.slice(0, 8).replace(/\W/g, ''),
+              title,
+              pi: (iPI >= 0 ? cells[iPI] : '') || 'See posting',
+              institution: (iInst >= 0 ? cells[iInst] : '') || 'See portal',
+              location: loc,
+              tier: detectTier(loc),
+              fit: (iFit >= 0 ? cells[iFit] : '') || '',
+              deadline: (iDead >= 0 ? cells[iDead] : '') || 'Rolling / Open',
+              urgent: /urgent/i.test((iDead >= 0 ? cells[iDead] : '') || ''),
+              salary: (iSal >= 0 ? cells[iSal] : '') || 'Not listed',
+              visa: (iVisa >= 0 ? cells[iVisa] : '') || 'Verify on portal',
+              requirements: (iReq >= 0 ? cells[iReq] : '') || '',
+              link: (iLink >= 0 ? cells[iLink] : '') || '',
+              status: stat
+            });
+          }
+
+          if (imported.length > 0) {
+            activeJobs = sortPriorityFirst(imported);
+            saveState();
+            renderAll();
+            setSyncStatus(`Synced (${imported.length} live)`, 'emerald');
+            if (manual) showToast(`Synced ${imported.length} live jobs from Google Sheet!`);
+            return;
+          }
+        } catch (err) {
+          // Try next fallback URL silently
+        }
+      }
+
+      // If all fetches failed or returned 0 rows, KEEP existing jobs
+      setSyncStatus(`Offline Fallback (${activeJobs.length} jobs)`, 'amber');
+      if (manual) showToast(`Sheet unreachable (CORS). Keeping all ${activeJobs.length} saved jobs.`);
+    }
+
+    // Apps Script POST write-back
+    async function postToAppsScript(payload) {
+      const url = (localStorage.getItem(STORAGE_KEY_SCRIPT) || '').trim();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    function saveAppsScriptUrl() {
+      const val = document.getElementById('appsScriptUrlInput').value.trim();
+      localStorage.setItem(STORAGE_KEY_SCRIPT, val);
+      showToast(val ? 'Apps Script write-back endpoint saved!' : 'Endpoint cleared.');
+    }
+
+    function copyCodeGs() {
+      const text = document.getElementById('codeGsSnippet').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Code.gs copied to clipboard!');
+    }
+
+    function resetToDefault9() {
+      activeJobs = sortPriorityFirst(FALLBACK_9_JOBS);
+      saveState();
+      renderAll();
+      setSyncStatus('9 Jobs Ready', 'emerald');
+      showToast('Reset to all 9 pre-loaded active openings!');
+    }
+
+    function getFilteredJobs() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const filtered = activeJobs.filter(j => {
+        if (q) {
+          const hay = `${j.title} ${j.pi} ${j.institution} ${j.location} ${j.fit}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        const isP = (j.tier || detectTier(j.location)) === 'Priority';
+        if (activePill === 'priority' && !isP) return false;
+        if (activePill === 'global' && isP) return false;
+        if (activePill === 'urgent' && !isUrgentJob(j)) return false;
+        return true;
+      });
+      return sortPriorityFirst(filtered);
+    }
+
     function renderAll() {
       renderKPIs();
       renderOverview();
@@ -1195,107 +1005,112 @@ function doPost(e) {
     }
 
     function renderKPIs() {
-      const pCount = activeJobs.filter(j => j.priority).length;
-      const oCount = activeJobs.length - pCount;
-      document.getElementById('kpiTotal').textContent = activeJobs.length;
-      document.getElementById('kpiPriority').textContent = pCount;
-      document.getElementById('kpiOtherGlobal').textContent = oCount;
+      const total = activeJobs.length;
+      const prio = activeJobs.filter(j => (j.tier || detectTier(j.location)) === 'Priority').length;
+      const glob = total - prio;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPriority').textContent = prio;
+      document.getElementById('kpiGlobal').textContent = glob;
       document.getElementById('kpiUrgent').textContent = activeJobs.filter(j => isUrgentJob(j)).length;
-      document.getElementById('kpiInProgress').textContent = activeJobs.filter(j => ['Preparing', 'Applied', 'Interview', 'Offer'].includes(j.status)).length;
-      document.getElementById('kpiRejected').textContent = rejectedJobs.length;
+      document.getElementById('kpiToReview').textContent = activeJobs.filter(j => j.status === 'To Review').length;
+      document.getElementById('kpiApplied').textContent = activeJobs.filter(j => j.status === 'Applied').length;
       document.getElementById('navRejectedCount').textContent = rejectedJobs.length;
     }
 
     function renderOverview() {
       const total = Math.max(activeJobs.length, 1);
-      const pCount = activeJobs.filter(j => j.priority).length;
-      const oCount = activeJobs.length - pCount;
-      document.getElementById('splitPriorityBar').style.width = Math.round((pCount / total) * 100) + '%';
-      document.getElementById('splitOtherBar').style.width = Math.round((oCount / total) * 100) + '%';
-      document.getElementById('splitPriorityLabel').textContent = `Priority Countries: ${pCount} (${Math.round((pCount / total) * 100)}%)`;
-      document.getElementById('splitOtherLabel').textContent = `Other Global (Outside India): ${oCount} (${Math.round((oCount / total) * 100)}%)`;
+      const prio = activeJobs.filter(j => (j.tier || detectTier(j.location)) === 'Priority').length;
+      const glob = activeJobs.length - prio;
+      const pPct = Math.round((prio / total) * 100);
+      const gPct = 100 - pPct;
 
-      // Urgent Deadlines
-      const urgent = activeJobs.filter(j => isUrgentJob(j)).sort((a, b) => {
-        if (a.priority !== b.priority) return a.priority ? -1 : 1;
-        return (a.deadline || '9999').localeCompare(b.deadline || '9999');
-      });
-      document.getElementById('overviewUrgentList').innerHTML = urgent.length ? urgent.map(j => `
-        <div class="p-3.5 hover:bg-slate-50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition">
+      document.getElementById('splitBarPriority').style.width = `${pPct}%`;
+      document.getElementById('splitBarGlobal').style.width = `${gPct}%`;
+      document.getElementById('splitLegend').innerHTML = `
+        <span class="text-indigo-700 inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Priority: ${prio} (${pPct}%)</span>
+        <span class="text-slate-600 inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Other Global: ${glob} (${gPct}%)</span>
+      `;
+
+      // Top Priority & Urgent Preview
+      const topList = sortPriorityFirst(activeJobs).slice(0, 6);
+      document.getElementById('overviewDeadlinesList').innerHTML = topList.map(j => `
+        <div class="p-3.5 hover:bg-slate-50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
-              ${tierBadge(j.priority)}
+              ${tierBadge(j)}
               <span class="font-semibold text-sm text-slate-900">${escapeHtml(j.title)}</span>
             </div>
-            <div class="text-xs text-slate-500 mt-1">${escapeHtml(j.pi)} &bull; ${escapeHtml(j.institution)} (${escapeHtml(j.location)})</div>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(j.institution)} &bull; ${escapeHtml(j.location)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200">${escapeHtml(j.deadlineLabel || j.deadline)}</span>
+            <span class="px-2.5 py-1 text-[11px] font-bold rounded-full ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">${escapeHtml(j.deadline)}</span>
             ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" rel="noopener" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
           </div>
         </div>
-      `).join('') : '<div class="p-6 text-center text-sm text-slate-500">No urgent deadlines (&le;30 days).</div>';
-
-      // Country Breakdown (Priority on top)
-      const counts = {};
-      activeJobs.forEach(j => { const c = j.country || 'Other'; counts[c] = (counts[c] || 0) + 1; });
-      document.getElementById('countryBreakdown').innerHTML = Object.entries(counts)
-        .sort((a, b) => {
-          const ap = PRIORITY_COUNTRIES.includes(a[0]) ? 0 : 1;
-          const bp = PRIORITY_COUNTRIES.includes(b[0]) ? 0 : 1;
-          if (ap !== bp) return ap - bp;
-          return b[1] - a[1];
-        })
-        .map(([country, count]) => {
-          const isP = PRIORITY_COUNTRIES.includes(country);
-          return `
-            <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <span class="text-slate-700 flex items-center gap-1.5">${escapeHtml(country)} ${isP ? '<span class="text-[9px] font-bold px-1.5 bg-indigo-100 text-indigo-700 rounded">P</span>' : ''}</span>
-                <span class="text-slate-500 font-bold">${count}</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full ${isP ? 'bg-indigo-600' : 'bg-slate-400'} rounded-full" style="width:${Math.round((count / total) * 100)}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-      // Priority-First Preview
-      const sorted = getFilteredAndSorted();
-      document.getElementById('overviewPreviewList').innerHTML = sorted.map(j => `
-        <div class="p-3.5 hover:bg-slate-50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition">
-          <div class="space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">${tierBadge(j.priority)} <span class="text-sm font-semibold text-slate-900">${escapeHtml(j.title)}</span></div>
-            <div class="text-xs text-slate-500">${escapeHtml(j.institution)} &bull; ${escapeHtml(j.location)}</div>
-          </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusClasses(j.status)} shrink-0">${escapeHtml(j.status)}</span>
-        </div>
       `).join('');
+
+      // Country Breakdown (Priority First)
+      const counts = {};
+      activeJobs.forEach(j => {
+        const key = (j.location || 'Other').split(/[-,]/)[0].trim();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const sortedCountries = Object.entries(counts).sort((a, b) => {
+        const aP = PRIORITY_COUNTRIES.includes(a[0]) ? 0 : 1;
+        const bP = PRIORITY_COUNTRIES.includes(b[0]) ? 0 : 1;
+        if (aP !== bP) return aP - bP;
+        return b[1] - a[1];
+      });
+      document.getElementById('countryBreakdown').innerHTML = sortedCountries.map(([country, count]) => {
+        const isP = PRIORITY_COUNTRIES.includes(country);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-800 flex items-center gap-1.5">${escapeHtml(country)} ${isP ? '<span class="text-[9px] font-bold px-1.5 py-0.2 bg-indigo-100 text-indigo-700 rounded">PRIORITY</span>' : ''}</span>
+              <span class="font-bold text-slate-600">${count}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${isP ? 'bg-indigo-600' : 'bg-slate-400'} rounded-full" style="width:${Math.round((count / total) * 100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderTable() {
-      const rows = getFilteredAndSorted();
+      const rows = getFilteredJobs();
       const tbody = document.getElementById('tableBody');
       const empty = document.getElementById('tableEmpty');
-      if (!rows.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
       empty.classList.add('hidden');
 
       tbody.innerHTML = rows.map(j => `
-        <tr class="hover:bg-slate-50/80 transition align-top ${j.priority ? 'bg-indigo-50/15' : ''}">
-          <td class="px-4 py-3.5 whitespace-nowrap">${tierBadge(j.priority)}</td>
-          <td class="px-4 py-3.5 font-semibold text-slate-900 max-w-[230px] leading-snug">${escapeHtml(j.title)}</td>
-          <td class="px-4 py-3.5 text-slate-700 text-xs max-w-[140px]">${escapeHtml(j.pi)}</td>
-          <td class="px-4 py-3.5 text-slate-700 text-xs max-w-[170px]">${escapeHtml(j.institution)}</td>
-          <td class="px-4 py-3.5 text-slate-700 text-xs whitespace-nowrap font-medium">${escapeHtml(j.location)}</td>
-          <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[190px]">
+        <tr class="hover:bg-slate-50/80 transition align-top">
+          <td class="px-4 py-3.5 max-w-[260px]">
+            <div class="mb-1">${tierBadge(j)}</div>
+            <div class="font-semibold text-slate-900 leading-snug">${escapeHtml(j.title)}</div>
+          </td>
+          <td class="px-4 py-3.5 text-xs text-slate-700 max-w-[150px]">${escapeHtml(j.pi)}</td>
+          <td class="px-4 py-3.5 text-xs text-slate-700 max-w-[180px]">
+            <div class="font-semibold text-slate-900">${escapeHtml(j.institution)}</div>
+            <div class="text-slate-500 mt-0.5">${escapeHtml(j.location)}</div>
+          </td>
+          <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[210px]">
             ${(j.fit || '').split(',').filter(Boolean).map(k => `<span class="inline-block bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded mr-1 mb-1">${escapeHtml(k.trim())}</span>`).join('')}
           </td>
           <td class="px-4 py-3.5 whitespace-nowrap">
-            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">${escapeHtml(j.deadlineLabel || j.deadline || 'Rolling')}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">${escapeHtml(j.deadline)}</span>
+          </td>
+          <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[170px]">
+            <div class="font-medium text-slate-800">${escapeHtml(j.salary)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(j.visa)}</div>
           </td>
           <td class="px-4 py-3.5 whitespace-nowrap">
-            <select onchange="handleStatusChange('${j.id}', this.value)" class="text-xs font-semibold px-2 py-1 rounded-lg border ${statusClasses(j.status)} focus:outline-none cursor-pointer">
+            <select onchange="handleStatusChange('${j.id}', this.value)" class="text-xs font-semibold px-2 py-1 rounded-lg border ${statusClasses(j.status)} cursor-pointer focus:outline-none">
               ${ALL_STATUSES.map(st => `<option value="${st}" ${j.status === st ? 'selected' : ''}>${st}</option>`).join('')}
             </select>
           </td>
@@ -1308,33 +1123,38 @@ function doPost(e) {
           </td>
         </tr>
       `).join('');
-
-      document.querySelectorAll('.sort-ind').forEach(el => {
-        el.textContent = el.dataset.col === sortCol ? (sortAsc ? '↑' : '↓') : '';
-      });
     }
 
     function renderKanban() {
-      const filtered = getFilteredAndSorted();
+      const rows = getFilteredJobs();
       document.getElementById('kanbanBoard').innerHTML = ACTIVE_STATUSES.map(col => {
-        const items = filtered.filter(j => j.status === col);
+        const items = rows.filter(j => j.status === col);
         return `
           <div class="bg-slate-100/80 rounded-2xl border-2 border-dashed border-slate-200 p-3 flex flex-col min-h-[380px]"
-               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${col}')">
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event, '${col}')">
             <div class="flex items-center justify-between mb-3 px-1">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">${col}</h3>
               <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-white text-slate-600 border border-slate-200">${items.length}</span>
             </div>
             <div class="space-y-3 flex-1">
               ${items.map(j => `
-                <div draggable="true" ondragstart="handleDragStart(event, '${j.id}')"
+                <div draggable="true" ondragstart="draggedId='${j.id}'"
                      class="kanban-card bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm cursor-grab active:cursor-grabbing space-y-2">
-                  <div class="flex items-center justify-between gap-1">${tierBadge(j.priority)}<button onclick="openRejectModal('${j.id}')" class="text-rose-400 hover:text-rose-600 cursor-pointer" title="Reject"><i data-lucide="ban" class="w-3.5 h-3.5"></i></button></div>
+                  <div class="flex items-start justify-between gap-2">
+                    ${tierBadge(j)}
+                    <button onclick="openRejectModal('${j.id}')" class="text-rose-400 hover:text-rose-600 cursor-pointer"><i data-lucide="ban" class="w-3.5 h-3.5"></i></button>
+                  </div>
                   <h4 class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h4>
                   <p class="text-[11px] text-slate-500">${escapeHtml(j.institution)} &bull; ${escapeHtml(j.location)}</p>
-                  <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(j.deadlineLabel || j.deadline || 'Rolling')}</span>
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                    <select onchange="handleStatusChange('${j.id}', this.value)" class="text-[11px] font-medium px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 w-full cursor-pointer">
+                      ${ALL_STATUSES.map(st => `<option value="${st}" ${j.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
                 </div>
-              `).join('') || '<div class="text-center text-[11px] text-slate-400 py-8">Drop cards here</div>'}
+              `).join('')}
             </div>
           </div>
         `;
@@ -1344,21 +1164,24 @@ function doPost(e) {
     function renderRejected() {
       const tbody = document.getElementById('rejectedTableBody');
       const empty = document.getElementById('rejectedEmpty');
-      if (!rejectedJobs.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      if (rejectedJobs.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
       empty.classList.add('hidden');
-
       tbody.innerHTML = rejectedJobs.map(r => `
         <tr class="hover:bg-slate-50 transition align-top">
           <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.dateLogged)}</td>
-          <td class="px-4 py-3 text-sm font-semibold text-slate-900 max-w-[220px]">${escapeHtml(r.title)}</td>
+          <td class="px-4 py-3 text-sm font-semibold text-slate-900 max-w-[230px]">${escapeHtml(r.title)}</td>
           <td class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.pi || '—')}</td>
-          <td class="px-4 py-3 text-xs text-slate-600"><div>${escapeHtml(r.institution || '—')}</div><div class="text-slate-400">${escapeHtml(r.location || '')}</div></td>
+          <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(r.institution || '—')}<div class="text-slate-400">${escapeHtml(r.location || '')}</div></td>
           <td class="px-4 py-3 text-xs text-slate-700 max-w-[240px]">${escapeHtml(r.reason)}</td>
           <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(r.rule)}</span></td>
           <td class="px-4 py-3 whitespace-nowrap text-right">
             <div class="inline-flex items-center gap-1.5">
-              ${r.originalJob ? `<button onclick="restoreJob('${r.id}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer">Restore</button>` : ''}
-              <button onclick="deleteRejected('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              ${r.originalJob ? `<button onclick="restoreJob('${r.id}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">Restore</button>` : ''}
+              <button onclick="deleteRejected('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </td>
         </tr>
@@ -1367,27 +1190,21 @@ function doPost(e) {
 
     function renderBoards() {
       document.getElementById('jobBoardsGrid').innerHTML = TARGET_BOARDS.map(b => `
-        <a href="${b.url}" target="_blank" rel="noopener" class="group bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-indigo-300 transition flex flex-col justify-between">
+        <a href="${b.url}" target="_blank" rel="noopener" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full ${b.tag.includes('v1.4') ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}">${b.tag}</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600"></i>
-            </div>
-            <h3 class="font-bold text-sm text-slate-900 group-hover:text-indigo-600">${b.name}</h3>
-            <p class="text-[11px] text-slate-500 mt-1">${b.desc}</p>
+            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-700">${b.tag}</span>
+            <h3 class="font-bold text-sm text-slate-900 mt-2">${b.name}</h3>
           </div>
+          <div class="mt-3 text-xs font-semibold text-indigo-600">Open portal &rarr;</div>
         </a>
       `).join('');
     }
 
-    // ─── Interactions & Modals ─────────────────────────────────────────
     function switchTab(tab) {
-      currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
       document.getElementById('filterBar').classList.toggle('hidden', !(tab === 'table' || tab === 'kanban'));
       document.getElementById('kpiSection').classList.toggle('hidden', !(tab === 'overview' || tab === 'table' || tab === 'kanban'));
-
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = active
@@ -1400,61 +1217,19 @@ function doPost(e) {
     function handleStatusChange(id, newStatus) {
       if (newStatus === 'Rejected') { openRejectModal(id); return; }
       const idx = activeJobs.findIndex(j => j.id === id);
-      if (idx === -1) return;
-      activeJobs[idx].status = newStatus;
-      saveLocal();
-      renderAll();
-      pushToGoogleSheet({
-        action: 'status',
-        positionTitle: activeJobs[idx].title,
-        link: activeJobs[idx].link,
-        status: newStatus
-      }, `Pushed status "${newStatus}" to Google Sheet`);
+      if (idx !== -1) {
+        activeJobs[idx].status = newStatus;
+        saveState();
+        postToAppsScript({ action: 'updateStatus', title: activeJobs[idx].title, status: newStatus });
+        renderAll();
+        showToast(`Status updated to "${newStatus}"`);
+      }
     }
 
-    function sortTable(col) {
-      if (sortCol === col) sortAsc = !sortAsc;
-      else { sortCol = col; sortAsc = true; }
-      renderTable();
-    }
-
-    function handleDragStart(e, id) { draggedId = id; e.dataTransfer.effectAllowed = 'move'; }
-    function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
-    function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
-    function handleDrop(e, col) {
+    function handleDrop(e, targetStatus) {
       e.preventDefault();
       e.currentTarget.classList.remove('drag-over');
-      if (draggedId) { handleStatusChange(draggedId, col); draggedId = null; }
-    }
-
-    function openSettingsModal() { document.getElementById('modalAppsScriptInput').value = getAppsScriptUrl(); document.getElementById('settingsModal').classList.remove('hidden'); }
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
-    function saveAppsScriptUrlFromModal() {
-      localStorage.setItem(STORAGE_SCRIPT_URL, document.getElementById('modalAppsScriptInput').value.trim());
-      updateWriteEndpointUI();
-      closeSettingsModal();
-      showToast('Two-way write endpoint saved!');
-    }
-    function saveAppsScriptUrlFromRules() {
-      localStorage.setItem(STORAGE_SCRIPT_URL, document.getElementById('rulesAppsScriptInput').value.trim());
-      updateWriteEndpointUI();
-      showToast('Two-way write endpoint saved!');
-    }
-    function copyAppsScriptCode() {
-      const code = document.getElementById('appsScriptCode').textContent;
-      navigator.clipboard.writeText(code).then(() => showToast('Code.gs copied to clipboard!')).catch(() => {
-        const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-        showToast('Code.gs copied to clipboard!');
-      });
-    }
-
-    function resetToFallback() {
-      activeJobs = FALLBACK_ACTIVE_JOBS.map(j => ({ ...j }));
-      saveLocal();
-      populateCountryFilter();
-      renderAll();
-      closeSettingsModal();
-      showToast('Reset to 9 fallback jobs (v1.6 ranking)');
+      if (draggedId) { handleStatusChange(draggedId, targetStatus); draggedId = null; }
     }
 
     function openAddJobModal() {
@@ -1463,37 +1238,41 @@ function doPost(e) {
       document.getElementById('fId').value = '';
       document.getElementById('jobModal').classList.remove('hidden');
     }
+
     function openEditJobModal(id) {
-      const j = activeJobs.find(x => x.id === id); if (!j) return;
+      const j = activeJobs.find(x => x.id === id);
+      if (!j) return;
       document.getElementById('jobModalTitle').textContent = 'Edit Active Job';
       document.getElementById('fId').value = j.id;
       document.getElementById('fTitle').value = j.title || '';
       document.getElementById('fPI').value = j.pi || '';
       document.getElementById('fInstitution').value = j.institution || '';
       document.getElementById('fLocation').value = j.location || '';
-      document.getElementById('fCountry').value = j.country || '';
-      document.getElementById('fDeadline').value = j.deadline || '';
       document.getElementById('fStatus').value = j.status || 'To Review';
       document.getElementById('fFit').value = j.fit || '';
+      document.getElementById('fDeadline').value = j.deadline || '';
       document.getElementById('fSalary').value = j.salary || '';
       document.getElementById('fVisa').value = j.visa || '';
-      document.getElementById('fRequirements').value = j.requirements || '';
       document.getElementById('fLink').value = j.link || '';
+      document.getElementById('fRequirements').value = j.requirements || '';
       document.getElementById('jobModal').classList.remove('hidden');
     }
+
     function closeJobModal() { document.getElementById('jobModal').classList.add('hidden'); }
 
     function openRejectModal(jobId) {
-      const j = activeJobs.find(x => x.id === jobId); if (!j) return;
+      const j = activeJobs.find(x => x.id === jobId);
+      if (!j) return;
       document.getElementById('rejectForm').reset();
       document.getElementById('rejSourceJobId').value = jobId;
       document.getElementById('rejManualFields').classList.add('hidden');
       document.getElementById('rejTitle').required = false;
-      const prev = document.getElementById('rejJobPreview');
-      prev.classList.remove('hidden');
-      prev.innerHTML = `<div class="font-bold text-slate-900">${escapeHtml(j.title)}</div><div class="text-slate-500 mt-0.5">${escapeHtml(j.institution)} (${escapeHtml(j.location)})</div>`;
+      const preview = document.getElementById('rejJobPreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `<div class="font-bold text-slate-900">${escapeHtml(j.title)}</div><div class="text-slate-500 mt-0.5">${escapeHtml(j.institution)} (${escapeHtml(j.location)})</div>`;
       document.getElementById('rejectModal').classList.remove('hidden');
     }
+
     function openManualRejectModal() {
       document.getElementById('rejectForm').reset();
       document.getElementById('rejSourceJobId').value = '';
@@ -1502,114 +1281,171 @@ function doPost(e) {
       document.getElementById('rejJobPreview').classList.add('hidden');
       document.getElementById('rejectModal').classList.remove('hidden');
     }
+
     function closeRejectModal() { document.getElementById('rejectModal').classList.add('hidden'); renderAll(); }
 
     function restoreJob(rejId) {
-      const idx = rejectedJobs.findIndex(r => r.id === rejId); if (idx === -1) return;
+      const idx = rejectedJobs.findIndex(r => r.id === rejId);
+      if (idx === -1) return;
       const entry = rejectedJobs[idx];
-      if (entry.originalJob) { entry.originalJob.status = 'To Review'; activeJobs.unshift(entry.originalJob); }
+      if (entry.originalJob) {
+        entry.originalJob.status = 'To Review';
+        activeJobs.unshift(entry.originalJob);
+      }
       rejectedJobs.splice(idx, 1);
-      saveLocal(); populateCountryFilter(); renderAll();
-      pushToGoogleSheet({ action: 'status', positionTitle: entry.title, link: entry.link, status: 'To Review' }, 'Restored & pushed to Google Sheet');
+      saveState();
+      renderAll();
+      showToast('Job restored to Active Jobs');
     }
-    function deleteRejected(rejId) { rejectedJobs = rejectedJobs.filter(r => r.id !== rejId); saveLocal(); renderAll(); showToast('Removed from log'); }
+
+    function deleteRejected(rejId) {
+      rejectedJobs = rejectedJobs.filter(r => r.id !== rejId);
+      localStorage.setItem(STORAGE_KEY_REJECTED, JSON.stringify(rejectedJobs));
+      renderAll();
+      showToast('Removed from Rejected Jobs Log');
+    }
+
+    function openPasteModal() { document.getElementById('pasteInput').value = ''; document.getElementById('pasteModal').classList.remove('hidden'); }
+    function closePasteModal() { document.getElementById('pasteModal').classList.add('hidden'); }
+
+    function parseAndImportMarkdown() {
+      const text = document.getElementById('pasteInput').value.trim();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('|'));
+      let count = 0;
+      for (const line of lines) {
+        const cols = line.split('|').slice(1, -1).map(c => c.trim());
+        if (cols.length < 3 || cols.every(c => /^[:\-\s]+$/.test(c)) || /position\s*title/i.test(cols[0])) continue;
+        const loc = cols[3] || 'International';
+        if (isIndiaExcluded(loc)) continue;
+        const linkCol = cols[cols.length - 1] || '';
+        const mdMatch = linkCol.match(/\((https?:\/\/[^\s)]+)\)/);
+        activeJobs.unshift({
+          id: 'imp-' + Date.now() + '-' + count,
+          title: cols[0], pi: cols[1] || 'See posting', institution: cols[2] || 'TBD', location: loc,
+          tier: detectTier(loc), fit: cols[4] || '', deadline: cols[5] || 'Rolling / Open',
+          urgent: /urgent/i.test(cols[5] || ''), salary: cols[6] || 'Not listed',
+          visa: cols[7] || 'Verify on portal', requirements: cols[8] || '',
+          link: mdMatch ? mdMatch[1] : (linkCol.startsWith('http') ? linkCol : ''), status: 'To Review'
+        });
+        count++;
+      }
+      if (count > 0) {
+        activeJobs = sortPriorityFirst(activeJobs);
+        saveState();
+        closePasteModal();
+        renderAll();
+        switchTab('table');
+        showToast(`Imported ${count} new opening${count > 1 ? 's' : ''}!`);
+      } else {
+        showToast('No valid markdown rows found.');
+      }
+    }
 
     function exportCSV(type) {
       const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
       let csv = '', filename = '';
       if (type === 'rejected') {
-        csv = [['Date Logged', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Rejection Reason', 'Pattern / Rule', 'Link'].join(','),
-          ...rejectedJobs.map(r => [r.dateLogged, r.title, r.pi, r.institution, r.location, r.reason, r.rule, r.link].map(esc).join(','))].join('\n');
-        filename = `Kirti_Rejected_Jobs_${new Date().toISOString().split('T')[0]}.csv`;
+        const headers = ['Date', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Reason', 'Pattern / Rule', 'Link'];
+        csv = [headers.join(','), ...rejectedJobs.map(r => [r.dateLogged, r.title, r.pi, r.institution, r.location, r.reason, r.rule, r.link].map(esc).join(','))].join('\n');
+        filename = 'Kirti_Rejected_Jobs_Log_v1_6.csv';
       } else {
-        const sorted = getFilteredAndSorted();
-        csv = [['Tier', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Country', 'Research Fit', 'Deadline', 'Salary', 'Visa Notes', 'Status', 'Link'].join(','),
-          ...sorted.map(j => [j.priority ? 'Priority' : 'Other Global', j.title, j.pi, j.institution, j.location, j.country, j.fit, j.deadlineLabel || j.deadline, j.salary, j.visa, j.status, j.link].map(esc).join(','))].join('\n');
-        filename = `Kirti_Active_Postdocs_${new Date().toISOString().split('T')[0]}.csv`;
+        const headers = ['Tier', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Research Fit', 'Deadline', 'Salary', 'Visa', 'Requirements', 'Link', 'Status'];
+        csv = [headers.join(','), ...sortPriorityFirst(activeJobs).map(j => [j.tier || detectTier(j.location), j.title, j.pi, j.institution, j.location, j.fit, j.deadline, j.salary, j.visa, j.requirements, j.link, j.status].map(esc).join(','))].join('\n');
+        filename = 'Kirti_Active_Postdoc_Jobs_v1_6.csv';
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
-      showToast(`Exported ${type} CSV`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      showToast(`Exported ${filename}`);
     }
 
-    // ─── Init ──────────────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', () => {
-      try {
-        const sa = localStorage.getItem(STORAGE_ACTIVE);
-        const sr = localStorage.getItem(STORAGE_REJECTED);
-        activeJobs = sa ? JSON.parse(sa) : FALLBACK_ACTIVE_JOBS.map(j => ({ ...j }));
-        rejectedJobs = sr ? JSON.parse(sr) : [];
-      } catch (e) {
-        activeJobs = FALLBACK_ACTIVE_JOBS.map(j => ({ ...j }));
-        rejectedJobs = [];
-      }
-
-      updateWriteEndpointUI();
-      populateCountryFilter();
+      loadState();
       switchTab('overview');
       renderAll();
 
-      // Auto-pull live CSV on page load
+      // Background sync without ever overwriting with 0 jobs
       syncFromGoogleSheet(false);
 
       document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-      ['searchInput', 'tierFilter', 'countryFilter', 'statusFilter', 'urgentToggle'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => { renderTable(); renderKanban(); lucide.createIcons(); });
+      document.getElementById('searchInput').addEventListener('input', () => { renderTable(); renderKanban(); lucide.createIcons(); });
+
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePill = btn.dataset.pill;
+          document.querySelectorAll('.pill-btn').forEach(b => {
+            b.className = b.dataset.pill === activePill
+              ? 'pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-indigo-600 text-white cursor-pointer transition'
+              : 'pill-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+          });
+          renderTable();
+          renderKanban();
+          lucide.createIcons();
+        });
       });
 
-      document.getElementById('jobForm').addEventListener('submit', (e) => {
+      document.getElementById('jobForm').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('fId').value;
-        const country = document.getElementById('fCountry').value.trim();
-        const location = document.getElementById('fLocation').value.trim();
-        const deadline = document.getElementById('fDeadline').value;
-        const row = {
+        const loc = document.getElementById('fLocation').value.trim();
+        const obj = {
           id: id || ('job-' + Date.now()),
           title: document.getElementById('fTitle').value.trim(),
           pi: document.getElementById('fPI').value.trim(),
           institution: document.getElementById('fInstitution').value.trim(),
-          location, country,
-          priority: isPriority(country, location),
+          location: loc,
+          tier: detectTier(loc),
           fit: document.getElementById('fFit').value.trim(),
-          deadline, deadlineLabel: deadline || 'Rolling',
-          salary: document.getElementById('fSalary').value.trim(),
-          visa: document.getElementById('fVisa').value.trim(),
+          deadline: document.getElementById('fDeadline').value.trim() || 'Rolling / Open',
+          urgent: /urgent/i.test(document.getElementById('fDeadline').value),
+          salary: document.getElementById('fSalary').value.trim() || 'Not listed',
+          visa: document.getElementById('fVisa').value.trim() || 'Verify on portal',
           requirements: document.getElementById('fRequirements').value.trim(),
           link: document.getElementById('fLink').value.trim(),
           status: document.getElementById('fStatus').value
         };
         if (id) {
-          const idx = activeJobs.findIndex(j => j.id === id);
-          if (idx !== -1) activeJobs[idx] = row;
-          pushToGoogleSheet({ action: 'edit', positionTitle: row.title, link: row.link, status: row.status, row }, 'Edited job & pushed to Google Sheet');
+          const i = activeJobs.findIndex(x => x.id === id);
+          if (i !== -1) activeJobs[i] = obj;
+          postToAppsScript({ action: 'edit', ...obj });
         } else {
-          activeJobs.unshift(row);
-          pushToGoogleSheet({ action: 'add', positionTitle: row.title, link: row.link, status: row.status, row }, 'Added job & pushed to Google Sheet');
+          activeJobs.unshift(obj);
+          postToAppsScript({ action: 'add', ...obj });
         }
-        saveLocal(); populateCountryFilter(); closeJobModal(); renderAll();
+        activeJobs = sortPriorityFirst(activeJobs);
+        saveState();
+        closeJobModal();
+        renderAll();
+        showToast(id ? 'Job updated!' : 'New job added!');
       });
 
-      document.getElementById('rejectForm').addEventListener('submit', (e) => {
+      document.getElementById('rejectForm').addEventListener('submit', e => {
         e.preventDefault();
         const sourceId = document.getElementById('rejSourceJobId').value;
         const rule = document.getElementById('rejRule').value;
         const reason = document.getElementById('rejReason').value.trim();
-        const todayStr = new Date().toISOString().split('T')[0];
+        const today = new Date().toISOString().split('T')[0];
+
         if (sourceId) {
           const idx = activeJobs.findIndex(j => j.id === sourceId);
           if (idx !== -1) {
             const j = activeJobs[idx];
-            rejectedJobs.unshift({ id: 'rej-' + Date.now(), dateLogged: todayStr, title: j.title, pi: j.pi, institution: j.institution, location: j.location, link: j.link, reason, rule, originalJob: { ...j } });
+            const rec = { id: 'rej-' + Date.now(), dateLogged: today, title: j.title, pi: j.pi, institution: j.institution, location: j.location, link: j.link, reason, rule, originalJob: { ...j } };
+            rejectedJobs.unshift(rec);
             activeJobs.splice(idx, 1);
-            pushToGoogleSheet({ action: 'reject', positionTitle: j.title, pi: j.pi, institution: j.institution, location: j.location, link: j.link, status: 'Rejected', rejectionReason: reason, pattern: rule }, 'Rejected job & pushed to Google Sheet');
+            postToAppsScript({ action: 'reject', ...rec });
           }
         } else {
-          const title = document.getElementById('rejTitle').value.trim();
-          rejectedJobs.unshift({ id: 'rej-' + Date.now(), dateLogged: todayStr, title, pi: document.getElementById('rejPI').value.trim(), institution: 'Manual Rule', location: document.getElementById('rejLocation').value.trim(), link: '', reason, rule, originalJob: null });
-          pushToGoogleSheet({ action: 'reject', positionTitle: title, rejectionReason: reason, pattern: rule }, 'Logged exclusion rule & pushed to Sheet');
+          const rec = { id: 'rej-' + Date.now(), dateLogged: today, title: document.getElementById('rejTitle').value.trim(), pi: document.getElementById('rejPI').value.trim(), institution: 'Manual Rule', location: document.getElementById('rejLocation').value.trim(), link: '', reason, rule, originalJob: null };
+          rejectedJobs.unshift(rec);
+          postToAppsScript({ action: 'reject', ...rec });
         }
-        saveLocal(); populateCountryFilter(); document.getElementById('rejectModal').classList.add('hidden'); renderAll();
+        saveState();
+        document.getElementById('rejectModal').classList.add('hidden');
+        renderAll();
+        showToast('Logged to Rejected Jobs Log');
       });
     });
   </script>
