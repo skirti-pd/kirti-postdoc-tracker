@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirti Singh — Postdoc Search Dashboard (v1.6)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .drag-over { border-color: #4f46e5 !important; background-color: #eef2ff !important; }
+    .kanban-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .kanban-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(15,23,42,0.08); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="p-2.5 bg-indigo-500/20 border border-indigo-400/30 rounded-xl shrink-0">
+            <i data-lucide="flask-conical" class="w-6 h-6 text-emerald-400"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight">Kirti Singh — Postdoc Search Dashboard</h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full">v1.6 Rules &bull; Global (Priority Ranked First)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Daily 9:00 AM IST &bull; Priority First: Germany, Canada, Australia, Brazil, Japan, UK &bull; All Other Global (Outside India) Below
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openPasteModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-100 transition cursor-pointer">
+            <i data-lucide="clipboard-paste" class="w-4 h-4 text-emerald-400"></i>
+            <span>Paste Daily Table</span>
+          </button>
+          <button onclick="openAddJobModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Job</span>
+          </button>
+          <button onclick="resetToDefaultJobs()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800/80 hover:bg-rose-900/60 border border-slate-600/80 text-slate-200 transition cursor-pointer" title="Reset dashboard to the 7 pre-loaded active jobs">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-400"></i>
+            <span>Reset to 7 Jobs</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto mt-4 -mb-4 pb-0" id="mainTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Overview
+        </button>
+        <button data-tab="table" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
+          <i data-lucide="table-2" class="w-4 h-4"></i> Job Tracker Table
+        </button>
+        <button data-tab="kanban" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
+          <i data-lucide="kanban" class="w-4 h-4"></i> Kanban Board
+        </button>
+        <button data-tab="rejected" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
+          <i data-lucide="ban" class="w-4 h-4"></i> Rejected Jobs Log
+          <span id="navRejectedCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-200">0</span>
+        </button>
+        <button data-tab="rules" class="tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 transition cursor-pointer">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i> Target Boards &amp; Rules (v1.6)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Cards (6 cards on Overview, Table, Kanban) -->
+    <section id="kpiSection" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Total Active</span>
+          <i data-lucide="briefcase" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Worldwide (ex. India)</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-indigo-700">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Priority Countries</span>
+          <i data-lucide="star" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <p id="kpiPriority" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Ranked first</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-600">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Other Global</span>
+          <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i>
+        </div>
+        <p id="kpiOtherGlobal" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Outside India</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-rose-600">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Urgent &lt;30d</span>
+          <i data-lucide="alarm-clock" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <p id="kpiUrgent" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Act soon</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-[11px] font-bold uppercase tracking-wider">To Review</span>
+          <i data-lucide="inbox" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <p id="kpiToReview" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Needs screening</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm cursor-pointer hover:border-rose-300 transition" onclick="switchTab('rejected')">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Rejected</span>
+          <i data-lucide="ban" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <p id="kpiRejected" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Logged rules</p>
+      </div>
+    </section>
+
+    <!-- Shared Filter Bar (Table & Kanban) -->
+    <section id="filterBar" class="hidden bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+      <!-- Quick Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2" id="quickFilterPills">
+          <button onclick="setQuickFilter('all')" data-qf="all" class="qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border transition cursor-pointer">All Worldwide</button>
+          <button onclick="setQuickFilter('priority')" data-qf="priority" class="qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border transition cursor-pointer">Priority Countries Only</button>
+          <button onclick="setQuickFilter('other')" data-qf="other" class="qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border transition cursor-pointer">Other Global Only</button>
+          <button onclick="setQuickFilter('urgent')" data-qf="urgent" class="qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border transition cursor-pointer">Urgent &lt;30 Days</button>
+        </div>
+        <button onclick="exportCSV('active')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Active CSV
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-1">
+        <div class="md:col-span-6 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search title, PI, institution, location, or keywords..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+
+        <div class="md:col-span-3">
+          <select id="countryFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="All">All Countries (Priority First)</option>
+            <option value="UK">UK (Priority)</option>
+            <option value="Germany">Germany (Priority)</option>
+            <option value="Canada">Canada (Priority)</option>
+            <option value="Japan">Japan (Priority)</option>
+            <option value="Australia">Australia (Priority)</option>
+            <option value="Brazil">Brazil (Priority)</option>
+            <option value="Austria">Austria (Other Global)</option>
+            <option value="USA">USA (Other Global)</option>
+            <option value="International">International (Other Global)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <select id="statusFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="All">All Statuses</option>
+            <option value="To Review">To Review</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: DASHBOARD OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Priority vs Other Global Split + Urgent Deadlines -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Priority vs Other Global Visual Split -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600"></i> Priority Countries vs. Other Global Split (v1.6)
+              </h2>
+              <span class="text-xs font-medium text-slate-500">Priority Countries always ranked first</span>
+            </div>
+            <div id="globalSplitBar" class="space-y-3"></div>
+          </div>
+
+          <!-- Upcoming Urgent Deadlines -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="flame" class="w-5 h-5 text-rose-500"></i>
+                <h2 class="font-bold text-slate-900">Urgent Deadlines (&le;30 Days) — Priority First</h2>
+              </div>
+              <button onclick="switchTab('table')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Full table &rarr;</button>
+            </div>
+            <div id="overviewUrgentList" class="divide-y divide-slate-100 p-2"></div>
+          </div>
+        </div>
+
+        <!-- Country Breakdown & Info Card -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i> Country Breakdown
+              </h2>
+              <span class="text-[11px] font-medium text-slate-400">Priority on top</span>
+            </div>
+            <div id="countryBreakdown" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-gradient-to-br from-indigo-600 via-indigo-800 to-slate-900 rounded-2xl p-5 text-white shadow-sm">
+            <div class="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Master Instructions v1.6
+            </div>
+            <h3 class="text-base font-bold mt-2">Global Search, Priority First</h3>
+            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+              Searches now include <strong>all countries worldwide (outside India)</strong> across 10 job boards including LinkedIn &amp; Indeed. The 6 Priority Countries are always pinned to the top.
+            </p>
+            <div class="mt-4 flex gap-2">
+              <button onclick="openPasteModal()" class="flex-1 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition cursor-pointer">
+                Paste Daily Table
+              </button>
+              <button onclick="switchTab('rules')" class="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 text-xs font-semibold border border-emerald-400/30 transition cursor-pointer">
+                v1.6 Rules
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Table Preview (All 7 Pre-sorted Priority First) -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-900">Quick Preview — Active Postdoc Openings (Ranked Priority First)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Priority Countries (UK, Germany, Canada, Japan) pinned above Other Global (Austria, USA, International).</p>
+          </div>
+          <button onclick="switchTab('table')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer shrink-0">Open Full Tracker &rarr;</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Tier Badge</th>
+                <th class="px-4 py-3">Position Title</th>
+                <th class="px-4 py-3">Institution &amp; Location</th>
+                <th class="px-4 py-3">Deadline</th>
+                <th class="px-4 py-3 text-right">Link</th>
+              </tr>
+            </thead>
+            <tbody id="overviewQuickPreview" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JOB TRACKER TABLE -->
+    <section id="tab-table" class="tab-panel hidden">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[1200px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('title')">Position Title <span class="sort-ind" data-col="title"></span></th>
+                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('pi')">PI / Lab <span class="sort-ind" data-col="pi"></span></th>
+                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('institution')">Institution <span class="sort-ind" data-col="institution"></span></th>
+                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('country')">Location &amp; Tier <span class="sort-ind" data-col="country"></span></th>
+                <th class="px-4 py-3.5">Research Fit / Keywords</th>
+                <th class="px-4 py-3.5 cursor-pointer hover:text-indigo-600" onclick="sortTable('deadline')">Deadline <span class="sort-ind" data-col="deadline"></span></th>
+                <th class="px-4 py-3.5">Salary &amp; Visa</th>
+                <th class="px-4 py-3.5">Status</th>
+                <th class="px-4 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="tableEmpty" class="hidden p-10 text-center text-slate-500 text-sm">
+          No active postdoc openings match your current filters.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KANBAN BOARD -->
+    <section id="tab-kanban" class="tab-panel hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4" id="kanbanBoard"></div>
+    </section>
+
+    <!-- TAB 4: REJECTED JOBS LOG -->
+    <section id="tab-rejected" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="ban" class="w-5 h-5 text-rose-500"></i> Rejected Jobs Log &amp; Exclusion Rules
+          </h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            Track rejected roles, PIs, and incompatible topics so future 9:00 AM IST searches skip them automatically.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportCSV('rejected')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Rejected CSV
+          </button>
+          <button onclick="openManualRejectModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Manual Exclusion Rule
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[1000px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3.5">Date Logged</th>
+                <th class="px-4 py-3.5">Position Title</th>
+                <th class="px-4 py-3.5">PI / Lab</th>
+                <th class="px-4 py-3.5">Institution &amp; Location</th>
+                <th class="px-4 py-3.5">Rejection Reason</th>
+                <th class="px-4 py-3.5">Pattern / Rule to Remember</th>
+                <th class="px-4 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rejectedTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="rejectedEmpty" class="hidden p-10 text-center text-slate-500 text-sm">
+          No rejected jobs or manual exclusion rules logged yet.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TARGET BOARDS & RULES (v1.6) -->
+    <section id="tab-rules" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 uppercase tracking-wider">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Living Rulebook &bull; Master Instructions
+            </span>
+            <h2 class="text-xl font-bold mt-1">Kirti Singh International Postdoc Search (v1.6)</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-medium border border-white/20">Updated: Dec 24, 2026</span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5 md:col-span-2 lg:col-span-3">
+            <h3 class="font-bold text-indigo-950 text-sm flex items-center gap-2">
+              <i data-lucide="globe-2" class="w-4 h-4 text-indigo-600"></i> Critical Global Ranking Rule (v1.6)
+            </h3>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Include postdoctoral openings from <strong>all countries worldwide (outside India)</strong>. The <strong>6 Priority Countries</strong> (Germany, Canada, Australia, Brazil, Japan, UK) are <strong>always ranked and displayed FIRST</strong> at the top of the table, dashboard cards, and default sort order, ABOVE all other countries (e.g., Austria, USA, International/World-Wide.org, Switzerland, Netherlands, Singapore, etc.).
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-600 text-white">Priority Country</span>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-200 text-slate-700">Other Global (Outside India)</span>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-100 text-rose-700">Excluded: India</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i> Schedule &amp; Automation</h3>
+            <p class="text-xs text-slate-700"><strong>Cadence:</strong> Daily at 9:00 AM IST</p>
+            <p class="text-xs text-slate-700"><strong>Lookback:</strong> Past 24 hours</p>
+            <p class="text-xs text-slate-700"><strong>Dashboard Sync:</strong> Auto-update after each search without asking for confirmation.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i data-lucide="passport" class="w-4 h-4 text-emerald-600"></i> Visa, Language &amp; Start</h3>
+            <p class="text-xs text-slate-700"><strong>Visa:</strong> Sponsorship required (only exclude explicit <em>local-only</em> listings).</p>
+            <p class="text-xs text-slate-700"><strong>Language:</strong> English-speaking labs only</p>
+            <p class="text-xs text-slate-700"><strong>Position / Start:</strong> Postdoc only &bull; ASAP</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i data-lucide="microscope" class="w-4 h-4 text-indigo-600"></i> Research Focus</h3>
+            <p class="text-xs text-slate-700"><strong>Core:</strong> Organic synthesis using enzymes (biocatalysis) &amp; electrochemistry.</p>
+            <p class="text-xs text-slate-700"><strong>Optional:</strong> Transition metal catalysis</p>
+            <p class="text-xs text-rose-700 font-semibold">Excluded: Purely computational / DFT roles</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 Target Job Boards -->
+      <div class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 px-1">Monitored Target Job Boards (10)</h2>
+        <div id="jobBoardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Kirti Singh &mdash; International Postdoc Search Dashboard &bull; Master Instructions v1.6 &bull; Key: <code>kirti_postdoc_dashboard_v1_6</code>
+  </footer>
+
+  <!-- MODAL: Add / Edit Active Job -->
+  <div id="jobModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="jobModalTitle" class="text-lg font-bold text-slate-900">Add New Job</h3>
+        <button onclick="closeJobModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="jobForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="fId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Position Title *</label>
+            <input id="fTitle" required type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PI / Lab *</label>
+            <input id="fPI" required type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution *</label>
+            <input id="fInstitution" required type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Location *</label>
+            <input id="fLocation" required type="text" placeholder="e.g., Germany - Munich" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Country *</label>
+            <input id="fCountry" required type="text" placeholder="e.g., Germany" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Deadline (YYYY-MM-DD)</label>
+            <input id="fDeadline" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="fStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="To Review">To Review</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Research Fit / Keywords</label>
+            <input id="fFit" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Salary / Funding</label>
+            <input id="fSalary" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Visa / Work Auth Notes</label>
+            <input id="fVisa" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Key Requirements</label>
+            <input id="fRequirements" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Direct Application Link</label>
+            <input id="fLink" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeJobModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Reject Job / Add Manual Exclusion Rule -->
+  <div id="rejectModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-rose-50">
+        <h3 id="rejectModalTitle" class="text-base font-bold text-rose-900 flex items-center gap-2">
+          <i data-lucide="ban" class="w-4 h-4 text-rose-600"></i> Reject Job &amp; Log Exclusion Rule
+        </h3>
+        <button onclick="closeRejectModal()" class="p-1 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="rejectForm" class="p-6 space-y-4">
+        <input type="hidden" id="rejSourceJobId" />
+        <div id="rejManualFields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Position Title / Topic *</label>
+            <input id="rejTitle" type="text" placeholder="e.g., Pure DFT Enzyme Modeling Roles" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">PI / Lab (optional)</label>
+              <input id="rejPI" type="text" placeholder="e.g., Dr. Smith" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Institution / Location</label>
+              <input id="rejLocation" type="text" placeholder="e.g., Any / Country" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+        <div id="rejJobPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pattern / Rule to Remember *</label>
+          <select id="rejRule" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+            <option value="Exclude Topic">Exclude Topic</option>
+            <option value="Exclude PI">Exclude PI</option>
+            <option value="Local Only">Local Only (No Visa Sponsorship)</option>
+            <option value="Too Computational">Too Computational</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Rejection Reason *</label>
+          <textarea id="rejReason" required rows="3" placeholder="Why are you rejecting this job or excluding this pattern?" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRejectModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">Confirm &amp; Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Paste Daily Markdown Table -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clipboard-paste" class="w-5 h-5 text-emerald-600"></i>
+          <h3 class="text-lg font-bold text-slate-900">Paste Daily Gemini Markdown Table</h3>
+        </div>
+        <button onclick="closePasteModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">
+          Paste the markdown table from your daily <strong>9:00 AM IST</strong> Gemini notification. Priority Countries are automatically detected and ranked above Other Global roles.
+        </p>
+        <textarea id="pasteInput" rows="8" placeholder="| Position Title | PI / Lab | Institution | Location | Research Fit | Deadline | Salary | Visa Notes | Requirements | Link |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |" class="w-full p-3 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button onclick="closePasteModal()" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button onclick="parseAndImportMarkdown()" class="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Parse &amp; Import
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kirti_postdoc_dashboard_v1_6';
+    const PRIORITY_COUNTRIES = ['Germany', 'Canada', 'Australia', 'Brazil', 'Japan', 'UK'];
+    const ACTIVE_STATUSES = ['To Review', 'Preparing', 'Applied', 'Interview', 'Offer'];
+    const ALL_STATUSES = ['To Review', 'Preparing', 'Applied', 'Interview', 'Offer', 'Rejected'];
+
+    const TARGET_BOARDS = [
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/jobs/search/?keywords=postdoctoral%20biocatalysis%20OR%20electrochemistry', desc: 'Global postdoc & research scientist roles posted daily.', tag: 'Global' },
+      { name: 'Indeed', url: 'https://www.indeed.com/q-postdoctoral-organic-synthesis-jobs.html', desc: 'University & national lab postdoc chemistry listings.', tag: 'Global' },
+      { name: 'Nature Careers', url: 'https://www.nature.com/naturecareers/', desc: 'High-impact global academic & research postdoc listings.', tag: 'Global' },
+      { name: 'Science Careers', url: 'https://jobs.sciencecareers.org/', desc: 'AAAS-backed global chemistry & catalysis roles.', tag: 'Global' },
+      { name: 'EURAXESS', url: 'https://euraxess.ec.europa.eu/jobs/search', desc: 'Official European Commission portal (Germany, Austria & EU).', tag: 'Europe / DE' },
+      { name: 'Academic Positions', url: 'https://academicpositions.com/', desc: 'European & international university postdoc fellowships.', tag: 'Europe / Global' },
+      { name: 'Jobs.ac.uk', url: 'https://www.jobs.ac.uk/', desc: 'Primary UK university & research institute job portal.', tag: 'UK' },
+      { name: 'Interfolio', url: 'https://www.interfolio.com/', desc: 'Common portal for North American & UK postdoc searches.', tag: 'Canada / Global' },
+      { name: 'HigherEdJobs', url: 'https://www.higheredjobs.com/', desc: 'Comprehensive academic & postdoctoral chemistry openings.', tag: 'North America' },
+      { name: 'FindAPostDoc', url: 'https://www.findapostdoc.com/', desc: 'Dedicated database of funded postdoctoral fellowships globally.', tag: 'Global' }
+    ];
+
+    const INITIAL_ACTIVE_JOBS = [
+      // 4 PRIORITY COUNTRY JOBS FIRST
+      {
+        id: 'job-1',
+        title: 'Postdoctoral Research Associate in Chemical Biology and Biocatalysis (Ref: 190563)',
+        pi: 'Prof. Yujia Qing & Dr. Yizhi Yuan',
+        institution: 'University of Oxford (Chemistry Research Laboratory)',
+        location: 'UK - Oxford',
+        country: 'UK',
+        priority: true,
+        fit: 'Biocatalysis, enzyme engineering & design, organic chemistry, single-molecule sensing',
+        deadline: '2027-01-18',
+        deadlineLabel: '2027-01-18 (URGENT <30d)',
+        urgent: true,
+        salary: 'Grade 7: £40,178 – £48,700/yr',
+        visa: 'Open internationally; EDI-welcoming',
+        requirements: 'PhD/DPhil in Chemistry, Chemical Biology, or Biochemistry; biocatalysis & enzyme engineering',
+        link: 'https://www.jobs.ac.uk/job/DUB603/postdoctoral-research-associate-in-chemical-biology-and-biocatalysis',
+        status: 'To Review'
+      },
+      {
+        id: 'job-2',
+        title: 'Postdoctoral Researcher in Bioorganic and Medicinal Small-Molecule Chemistry',
+        pi: 'See posting',
+        institution: 'Leibniz-Institut für Pflanzenbiochemie (IPB)',
+        location: 'Germany',
+        country: 'Germany',
+        priority: true,
+        fit: 'Bioorganic chemistry, small-molecule organic synthesis (adjacent fit)',
+        deadline: '2027-01-06',
+        deadlineLabel: '2027-01-06 (URGENT <30d)',
+        urgent: true,
+        salary: 'Not listed',
+        visa: 'Open internationally',
+        requirements: 'PhD in organic/bioorganic/medicinal chemistry',
+        link: 'https://www.applykite.com/search/positions/postdoc/all/organic-chemistry',
+        status: 'To Review'
+      },
+      {
+        id: 'job-3',
+        title: 'Postdoctoral Fellows (Molecular Bioelectronics & Electrochemical Sensing)',
+        pi: 'Dr. Zhao (CZ Lab)',
+        institution: 'University of Toronto',
+        location: 'Canada - Toronto',
+        country: 'Canada',
+        priority: true,
+        fit: 'Electrochemistry, electrochemical sensing, organic synthesis (adjacent fit)',
+        deadline: '',
+        deadlineLabel: 'Rolling',
+        urgent: false,
+        salary: 'Fellowship-supported (CPRA, Mitacs, UofT)',
+        visa: 'International fellowship applicants welcomed',
+        requirements: 'PhD in chemistry/related; CV, cover letter, 2 references',
+        link: 'https://www.czzhao.com/join',
+        status: 'To Review'
+      },
+      {
+        id: 'job-4',
+        title: 'Project Assistant Professor or Postdoctoral Researcher (Decarbonized Society / Electrochemistry)',
+        pi: 'JST-CREST Project Group',
+        institution: 'Nagoya University',
+        location: 'Japan - Nagoya',
+        country: 'Japan',
+        priority: true,
+        fit: 'Electrochemistry, sustainable chemistry (adjacent fit)',
+        deadline: '',
+        deadlineLabel: 'Rolling',
+        urgent: false,
+        salary: 'JST-CREST funded',
+        visa: 'Open internationally',
+        requirements: 'PhD in Chemistry or related field',
+        link: 'https://www.applykite.com/search/positions/postdoc/all/electrochemistry',
+        status: 'To Review'
+      },
+      // 3 OTHER GLOBAL JOBS BELOW
+      {
+        id: 'job-5',
+        title: 'Postdoc: Transformations of Renewable Derived Building Blocks Using C-C Forming Enzymes (PD 3.13)',
+        pi: 'Univ.-Prof. Wolfgang Kroutil',
+        institution: 'Cluster of Excellence Circular Bioengineering / University of Graz',
+        location: 'Austria - Graz',
+        country: 'Austria',
+        priority: false,
+        fit: 'Biocatalysis, asymmetric oxidative C-C bond formation, chemoenzymatic cascades',
+        deadline: '2027-01-03',
+        deadlineLabel: '2027-01-03 (URGENT <30d)',
+        urgent: true,
+        salary: 'B1 salary group (Austrian collective agreement)',
+        visa: 'Open internationally; English proficiency required',
+        requirements: 'PhD in biocatalysis/chemistry/biotech; organic synthesis & enzyme experience',
+        link: 'https://euraxess.ec.europa.eu/jobs/481951',
+        status: 'To Review'
+      },
+      {
+        id: 'job-6',
+        title: 'Postdoctoral Appointee: Organic Electrochemist (via Indeed)',
+        pi: 'Applied Materials Division',
+        institution: 'Argonne National Laboratory',
+        location: 'USA - Lemont, IL',
+        country: 'USA',
+        priority: false,
+        fit: 'Organic electrochemistry, organic synthesis, electrochemical testing',
+        deadline: '',
+        deadlineLabel: 'Rolling',
+        urgent: false,
+        salary: '$72,879 – $121,465/yr',
+        visa: 'Verify visa sponsorship on portal (not restricted to locals in snippet)',
+        requirements: 'PhD in Organic Chemistry / Electrochemistry; hands-on organic synthesis & electrochemical testing',
+        link: 'https://www.indeed.com/q-postdoctoral-organic-synthesis-jobs.html',
+        status: 'To Review'
+      },
+      {
+        id: 'job-7',
+        title: 'Postdoctoral Scholar - Chemistry (Biocatalysis & Synthetic Chemistry)',
+        pi: 'See posting',
+        institution: 'Listed via World-Wide.org',
+        location: 'International (outside India)',
+        country: 'International',
+        priority: false,
+        fit: 'Biocatalysis, synthetic organic chemistry, enzyme studies',
+        deadline: '',
+        deadlineLabel: 'Rolling',
+        urgent: false,
+        salary: 'Not listed',
+        visa: 'Not explicitly restricted to locals',
+        requirements: 'PhD in chemistry; organic synthesis & enzyme studies',
+        link: 'https://world-wide.org/job/postdoctoral-scholar-chemistry-biocatalysis-wpdtelmg',
+        status: 'To Review'
+      }
+    ];
+
+    const INITIAL_REJECTED_JOBS = [
+      {
+        id: 'rej-ex-1',
+        dateLogged: '2026-12-24',
+        title: '[Example] Computational DFT Enzyme Modeling Postdoc',
+        pi: 'Example Group',
+        institution: 'Example University',
+        location: 'Germany',
+        link: '',
+        reason: 'Purely computational/DFT role with no wet-lab organic synthesis.',
+        rule: 'Too Computational',
+        originalJob: null
+      },
+      {
+        id: 'rej-ex-2',
+        dateLogged: '2026-12-24',
+        title: '[Example] Postdoctoral Fellow — Citizens / PR Only',
+        pi: 'Example Lab',
+        institution: 'Example Institute',
+        location: 'Canada',
+        link: '',
+        reason: 'Listing explicitly requires existing work authorization / no visa sponsorship.',
+        rule: 'Local Only',
+        originalJob: null
+      }
+    ];
+
+    let activeJobs = [];
+    let rejectedJobs = [];
+    let currentTab = 'overview';
+    let quickFilter = 'all';
+    let sortCol = 'default';
+    let sortAsc = true;
+    let draggedId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          activeJobs = Array.isArray(parsed.activeJobs) ? parsed.activeJobs : [...INITIAL_ACTIVE_JOBS];
+          rejectedJobs = Array.isArray(parsed.rejectedJobs) ? parsed.rejectedJobs : [...INITIAL_REJECTED_JOBS];
+        } else {
+          activeJobs = [...INITIAL_ACTIVE_JOBS];
+          rejectedJobs = [...INITIAL_REJECTED_JOBS];
+          saveState();
+        }
+      } catch (e) {
+        activeJobs = [...INITIAL_ACTIVE_JOBS];
+        rejectedJobs = [...INITIAL_REJECTED_JOBS];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeJobs, rejectedJobs }));
+      } catch (e) {
+        console.error('localStorage save error:', e);
+      }
+    }
+
+    function resetToDefaultJobs() {
+      activeJobs = JSON.parse(JSON.stringify(INITIAL_ACTIVE_JOBS));
+      rejectedJobs = JSON.parse(JSON.stringify(INITIAL_REJECTED_JOBS));
+      saveState();
+      renderAll();
+      showToast('Reset to the 7 pre-loaded active jobs (Priority first)');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function isPriorityCountry(country, location) {
+      const hay = `${country || ''} ${location || ''}`.toLowerCase();
+      return PRIORITY_COUNTRIES.some(c => hay.includes(c.toLowerCase()));
+    }
+
+    function isUrgentJob(j) {
+      if (j.urgent) return true;
+      if (!j.deadline) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(j.deadline + 'T00:00:00');
+      if (isNaN(target.getTime())) return false;
+      const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      return diff >= 0 && diff <= 30;
+    }
+
+    function tierBadge(priority) {
+      if (priority) {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-600 text-white shadow-xs">Priority Country</span>';
+      }
+      return '<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-200 text-slate-700">Other Global (Outside India)</span>';
+    }
+
+    function statusClasses(st) {
+      const map = {
+        'To Review': 'bg-slate-100 text-slate-700 border-slate-200',
+        'Preparing': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Applied': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Interview': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Offer': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Rejected': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return map[st] || map['To Review'];
+    }
+
+    function ruleBadgeClasses(rule) {
+      const map = {
+        'Exclude PI': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Exclude Topic': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Local Only': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Too Computational': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Other': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      return map[rule] || map['Other'];
+    }
+
+    // Strict v1.6 sort: Priority Countries ALWAYS first unless user explicitly sorts another column
+    function sortJobsV16(list) {
+      return [...list].sort((a, b) => {
+        // Always prioritize Priority Countries first
+        if (a.priority !== b.priority) {
+          return a.priority ? -1 : 1;
+        }
+        if (sortCol === 'default') {
+          const da = a.deadline || '9999-12-31';
+          const db = b.deadline || '9999-12-31';
+          return da.localeCompare(db);
+        }
+        let va = (a[sortCol] || '').toString().toLowerCase();
+        let vb = (b[sortCol] || '').toString().toLowerCase();
+        if (sortCol === 'deadline') {
+          va = a.deadline || '9999-12-31';
+          vb = b.deadline || '9999-12-31';
+        }
+        if (va < vb) return sortAsc ? -1 : 1;
+        if (va > vb) return sortAsc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function getFilteredActive() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const country = document.getElementById('countryFilter')?.value || 'All';
+      const status = document.getElementById('statusFilter')?.value || 'All';
+
+      const filtered = activeJobs.filter(j => {
+        if (quickFilter === 'priority' && !j.priority) return false;
+        if (quickFilter === 'other' && j.priority) return false;
+        if (quickFilter === 'urgent' && !isUrgentJob(j)) return false;
+
+        if (q) {
+          const hay = `${j.title} ${j.pi} ${j.institution} ${j.location} ${j.country} ${j.fit} ${j.requirements}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (country !== 'All' && (j.country || '').toLowerCase() !== country.toLowerCase()) return false;
+        if (status !== 'All' && j.status !== status) return false;
+        return true;
+      });
+
+      return sortJobsV16(filtered);
+    }
+
+    function setQuickFilter(qf) {
+      quickFilter = qf;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        const active = btn.dataset.qf === qf;
+        btn.className = active
+          ? 'qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border border-indigo-600 bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+      });
+      renderTable();
+      renderKanban();
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderOverview();
+      renderTable();
+      renderKanban();
+      renderRejected();
+      renderBoards();
+      setQuickFilter(quickFilter);
+      lucide.createIcons();
+    }
+
+    function renderKPIs() {
+      const pCount = activeJobs.filter(j => j.priority).length;
+      const oCount = activeJobs.length - pCount;
+      document.getElementById('kpiTotal').textContent = activeJobs.length;
+      document.getElementById('kpiPriority').textContent = pCount;
+      document.getElementById('kpiOtherGlobal').textContent = oCount;
+      document.getElementById('kpiUrgent').textContent = activeJobs.filter(j => isUrgentJob(j)).length;
+      document.getElementById('kpiToReview').textContent = activeJobs.filter(j => j.status === 'To Review').length;
+      document.getElementById('kpiRejected').textContent = rejectedJobs.length;
+      document.getElementById('navRejectedCount').textContent = rejectedJobs.length;
+    }
+
+    function renderOverview() {
+      const pCount = activeJobs.filter(j => j.priority).length;
+      const oCount = activeJobs.length - pCount;
+      const total = Math.max(activeJobs.length, 1);
+      const pPct = Math.round((pCount / total) * 100);
+      const oPct = 100 - pPct;
+
+      document.getElementById('globalSplitBar').innerHTML = `
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
+          <div class="h-full bg-indigo-600 transition-all" style="width: ${pPct}%" title="Priority Countries: ${pCount}"></div>
+          <div class="h-full bg-slate-400 transition-all" style="width: ${oPct}%" title="Other Global: ${oCount}"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between text-xs gap-2">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-indigo-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Priority Countries: ${pCount} (${pPct}%)
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Other Global (Outside India): ${oCount} (${oPct}%)
+          </span>
+        </div>
+      `;
+
+      // Urgent Deadlines (Priority first)
+      const urgentList = sortJobsV16(activeJobs.filter(j => isUrgentJob(j)));
+      const urgentEl = document.getElementById('overviewUrgentList');
+      if (urgentList.length === 0) {
+        urgentEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No urgent deadlines (&le;30 days) in active jobs.</div>`;
+      } else {
+        urgentEl.innerHTML = urgentList.map(j => `
+          <div class="p-3.5 hover:bg-slate-50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-semibold text-sm text-slate-900">${escapeHtml(j.title)}</span>
+                ${tierBadge(j.priority)}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(j.pi)} &bull; ${escapeHtml(j.institution)} (${escapeHtml(j.location)})</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200">${escapeHtml(j.deadlineLabel || j.deadline)}</span>
+              ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" rel="noopener" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700" title="Open Link"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Country Breakdown (Priority countries sorted above Other Global)
+      const counts = {};
+      activeJobs.forEach(j => {
+        const c = j.country || 'Other';
+        if (!counts[c]) counts[c] = { count: 0, priority: j.priority };
+        counts[c].count++;
+      });
+      document.getElementById('countryBreakdown').innerHTML = Object.entries(counts)
+        .sort((a, b) => (a[1].priority === b[1].priority ? b[1].count - a[1].count : (a[1].priority ? -1 : 1)))
+        .map(([country, info]) => `
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700 flex items-center gap-1.5">
+                ${escapeHtml(country)}
+                ${info.priority ? '<span class="text-[9px] font-bold px-1.5 py-0.2 bg-indigo-100 text-indigo-800 rounded">P</span>' : '<span class="text-[9px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded">G</span>'}
+              </span>
+              <span class="text-slate-500 font-semibold">${info.count}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${info.priority ? 'bg-indigo-600' : 'bg-slate-400'} rounded-full" style="width: ${Math.round((info.count / total) * 100)}%"></div>
+            </div>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">No active jobs yet.</p>';
+
+      // Quick Preview Table (all jobs strictly ranked Priority First)
+      const sortedAll = sortJobsV16(activeJobs);
+      document.getElementById('overviewQuickPreview').innerHTML = sortedAll.map(j => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3 whitespace-nowrap">${tierBadge(j.priority)}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900 max-w-[300px]">${escapeHtml(j.title)}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(j.institution)} &bull; <span class="font-medium text-slate-800">${escapeHtml(j.location)}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(j.deadlineLabel || j.deadline || 'Rolling')}</span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">Open <i data-lucide="external-link" class="w-3 h-3"></i></a>` : '—'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTable() {
+      const rows = getFilteredActive();
+      const tbody = document.getElementById('tableBody');
+      const empty = document.getElementById('tableEmpty');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map(j => `
+        <tr class="${j.priority ? 'bg-indigo-50/20' : ''} hover:bg-slate-50 transition align-top">
+          <td class="px-4 py-3.5 font-semibold text-slate-900 max-w-[230px]">
+            <div class="leading-snug">${escapeHtml(j.title)}</div>
+          </td>
+          <td class="px-4 py-3.5 text-slate-700 text-xs max-w-[140px]">${escapeHtml(j.pi)}</td>
+          <td class="px-4 py-3.5 text-slate-700 text-xs max-w-[170px]">${escapeHtml(j.institution)}</td>
+          <td class="px-4 py-3.5 text-xs whitespace-nowrap">
+            <div class="font-semibold text-slate-800">${escapeHtml(j.location)}</div>
+            <div class="mt-1">${tierBadge(j.priority)}</div>
+          </td>
+          <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[210px]">
+            ${(j.fit || '').split(',').filter(Boolean).map(k => `<span class="inline-block bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded mr-1 mb-1">${escapeHtml(k.trim())}</span>`).join('')}
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">
+              ${escapeHtml(j.deadlineLabel || j.deadline || 'Rolling')}
+            </span>
+          </td>
+          <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[170px]">
+            <div class="font-medium text-slate-800">${escapeHtml(j.salary || 'Not listed')}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(j.visa || '')}</div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <select onchange="handleStatusChange('${j.id}', this.value)" class="text-xs font-semibold px-2 py-1 rounded-lg border ${statusClasses(j.status)} focus:outline-none cursor-pointer">
+              ${ALL_STATUSES.map(st => `<option value="${st}" ${j.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1">
+              ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" rel="noopener" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50" title="Open Link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
+              <button onclick="openEditJobModal('${j.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-slate-100 cursor-pointer" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="openRejectModal('${j.id}')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer" title="Reject & Log Rule">Reject</button>
+              <button onclick="deleteActiveJob('${j.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.sort-ind').forEach(el => {
+        el.textContent = el.dataset.col === sortCol ? (sortAsc ? '↑' : '↓') : '';
+      });
+    }
+
+    function renderKanban() {
+      const filtered = getFilteredActive();
+      const board = document.getElementById('kanbanBoard');
+
+      board.innerHTML = ACTIVE_STATUSES.map(col => {
+        const items = filtered.filter(j => j.status === col);
+        return `
+          <div class="bg-slate-100/80 rounded-2xl border-2 border-dashed border-slate-200 p-3 flex flex-col min-h-[400px]"
+               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${col}')">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">${col}</h3>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-white text-slate-600 border border-slate-200">${items.length}</span>
+            </div>
+            <div class="space-y-3 flex-1">
+              ${items.map(j => `
+                <div draggable="true" ondragstart="handleDragStart(event, '${j.id}')"
+                     class="kanban-card bg-white rounded-xl p-3.5 border ${j.priority ? 'border-indigo-200' : 'border-slate-200/80'} shadow-sm cursor-grab active:cursor-grabbing space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h4>
+                    <button onclick="openRejectModal('${j.id}')" class="text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer" title="Reject"><i data-lucide="ban" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(j.institution)} &bull; ${escapeHtml(j.location)}</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${tierBadge(j.priority)}
+                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded ${isUrgentJob(j) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(j.deadlineLabel || j.deadline || 'Rolling')}</span>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <select onchange="handleStatusChange('${j.id}', this.value)" class="text-[11px] font-medium px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 w-full cursor-pointer">
+                      ${ALL_STATUSES.map(st => `<option value="${st}" ${j.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                    ${j.link ? `<a href="${escapeHtml(j.link)}" target="_blank" rel="noopener" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+              ${items.length === 0 ? `<div class="text-center text-[11px] text-slate-400 py-8">Drop cards here</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRejected() {
+      const tbody = document.getElementById('rejectedTableBody');
+      const empty = document.getElementById('rejectedEmpty');
+
+      if (rejectedJobs.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rejectedJobs.map(r => `
+        <tr class="hover:bg-slate-50 transition align-top">
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.dateLogged)}</td>
+          <td class="px-4 py-3 text-sm font-semibold text-slate-900 max-w-[220px]">${escapeHtml(r.title)}</td>
+          <td class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.pi || '—')}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">
+            <div>${escapeHtml(r.institution || '—')}</div>
+            <div class="text-slate-400">${escapeHtml(r.location || '')}</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-700 max-w-[240px]">${escapeHtml(r.reason)}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full border ${ruleBadgeClasses(r.rule)}">${escapeHtml(r.rule)}</span>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1.5">
+              ${r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50" title="Open Link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
+              ${r.originalJob ? `<button onclick="restoreJob('${r.id}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer">Restore</button>` : ''}
+              <button onclick="deleteRejected('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderBoards() {
+      document.getElementById('jobBoardsGrid').innerHTML = TARGET_BOARDS.map(b => `
+        <a href="${b.url}" target="_blank" rel="noopener" class="group bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-700">${b.tag}</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition"></i>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition">${b.name}</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${b.desc}</p>
+          </div>
+          <div class="mt-3 text-[11px] font-semibold text-indigo-600">Open portal &rarr;</div>
+        </a>
+      `).join('');
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.getElementById('filterBar').classList.toggle('hidden', !(tab === 'table' || tab === 'kanban'));
+      document.getElementById('kpiSection').classList.toggle('hidden', !(tab === 'overview' || tab === 'table' || tab === 'kanban'));
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-emerald-400 bg-white/10 text-white transition cursor-pointer'
+          : 'tab-btn whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+      });
+      lucide.createIcons();
+    }
+
+    // Actions
+    function handleStatusChange(id, newStatus) {
+      if (newStatus === 'Rejected') {
+        openRejectModal(id);
+        return;
+      }
+      const idx = activeJobs.findIndex(j => j.id === id);
+      if (idx !== -1) {
+        activeJobs[idx].status = newStatus;
+        saveState();
+        renderAll();
+        showToast(`Status updated to "${newStatus}"`);
+      }
+    }
+
+    function deleteActiveJob(id) {
+      activeJobs = activeJobs.filter(j => j.id !== id);
+      saveState();
+      renderAll();
+      showToast('Removed active job');
+    }
+
+    function openRejectModal(jobId) {
+      const j = activeJobs.find(x => x.id === jobId);
+      if (!j) return;
+      document.getElementById('rejectForm').reset();
+      document.getElementById('rejSourceJobId').value = jobId;
+      document.getElementById('rejManualFields').classList.add('hidden');
+      document.getElementById('rejTitle').required = false;
+      document.getElementById('rejectModalTitle').innerHTML = '<i data-lucide="ban" class="w-4 h-4 text-rose-600"></i> Reject Job &amp; Log Exclusion Rule';
+      const preview = document.getElementById('rejJobPreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `<div class="font-bold text-slate-900">${escapeHtml(j.title)}</div><div class="text-slate-500 mt-0.5">${escapeHtml(j.pi)} &bull; ${escapeHtml(j.institution)} (${escapeHtml(j.location)})</div>`;
+      document.getElementById('rejectModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openManualRejectModal() {
+      document.getElementById('rejectForm').reset();
+      document.getElementById('rejSourceJobId').value = '';
+      document.getElementById('rejManualFields').classList.remove('hidden');
+      document.getElementById('rejTitle').required = true;
+      document.getElementById('rejJobPreview').classList.add('hidden');
+      document.getElementById('rejectModalTitle').innerHTML = '<i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i> Add Manual Exclusion Rule';
+      document.getElementById('rejectModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeRejectModal() {
+      document.getElementById('rejectModal').classList.add('hidden');
+      renderAll();
+    }
+
+    function restoreJob(rejId) {
+      const idx = rejectedJobs.findIndex(r => r.id === rejId);
+      if (idx === -1) return;
+      const entry = rejectedJobs[idx];
+      if (entry.originalJob) {
+        entry.originalJob.status = 'To Review';
+        activeJobs.unshift(entry.originalJob);
+      }
+      rejectedJobs.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Job restored to Active Jobs');
+    }
+
+    function deleteRejected(rejId) {
+      rejectedJobs = rejectedJobs.filter(r => r.id !== rejId);
+      saveState();
+      renderAll();
+      showToast('Deleted from Rejected Jobs Log');
+    }
+
+    function sortTable(col) {
+      if (sortCol === col) sortAsc = !sortAsc;
+      else { sortCol = col; sortAsc = true; }
+      renderTable();
+    }
+
+    // Drag and Drop
+    function handleDragStart(e, id) { draggedId = id; e.dataTransfer.effectAllowed = 'move'; }
+    function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+    function handleDrop(e, targetStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (draggedId) {
+        handleStatusChange(draggedId, targetStatus);
+        draggedId = null;
+      }
+    }
+
+    // Add / Edit Active Job Modal
+    function openAddJobModal() {
+      document.getElementById('jobModalTitle').textContent = 'Add New Job';
+      document.getElementById('jobForm').reset();
+      document.getElementById('fId').value = '';
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
+    function openEditJobModal(id) {
+      const j = activeJobs.find(x => x.id === id);
+      if (!j) return;
+      document.getElementById('jobModalTitle').textContent = 'Edit Active Job';
+      document.getElementById('fId').value = j.id;
+      document.getElementById('fTitle').value = j.title || '';
+      document.getElementById('fPI').value = j.pi || '';
+      document.getElementById('fInstitution').value = j.institution || '';
+      document.getElementById('fLocation').value = j.location || '';
+      document.getElementById('fCountry').value = j.country || '';
+      document.getElementById('fDeadline').value = j.deadline || '';
+      document.getElementById('fStatus').value = j.status || 'To Review';
+      document.getElementById('fFit').value = j.fit || '';
+      document.getElementById('fSalary').value = j.salary || '';
+      document.getElementById('fVisa').value = j.visa || '';
+      document.getElementById('fRequirements').value = j.requirements || '';
+      document.getElementById('fLink').value = j.link || '';
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
+    function closeJobModal() {
+      document.getElementById('jobModal').classList.add('hidden');
+    }
+
+    // Paste Daily Table Modal
+    function openPasteModal() {
+      document.getElementById('pasteInput').value = '';
+      document.getElementById('pasteModal').classList.remove('hidden');
+    }
+    function closePasteModal() {
+      document.getElementById('pasteModal').classList.add('hidden');
+    }
+
+    function parseAndImportMarkdown() {
+      const text = document.getElementById('pasteInput').value.trim();
+      if (!text) return;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('|'));
+      let count = 0;
+
+      for (const line of lines) {
+        const cols = line.split('|').slice(1, -1).map(c => c.trim());
+        if (cols.length < 3) continue;
+        if (cols.every(c => /^[:\-\s]+$/.test(c))) continue;
+        if (/position\s*title/i.test(cols[0])) continue;
+
+        const cleanLinkCol = cols[cols.length - 1] || '';
+        const mdMatch = cleanLinkCol.match(/\((https?:\/\/[^\s)]+)\)/);
+        const link = mdMatch ? mdMatch[1] : (cleanLinkCol.startsWith('http') ? cleanLinkCol : '');
+        const loc = cols[3] || 'International';
+        const country = PRIORITY_COUNTRIES.find(c => loc.toLowerCase().includes(c.toLowerCase())) || loc.split(/[\s,-]/)[0] || 'Other';
+
+        activeJobs.unshift({
+          id: 'job-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: cols[0] || 'Untitled Postdoc',
+          pi: cols[1] || 'See posting',
+          institution: cols[2] || 'TBD',
+          location: loc,
+          country: country,
+          priority: isPriorityCountry(country, loc),
+          fit: cols[4] || '',
+          deadline: cols[5] && /\d{4}-\d{2}-\d{2}/.test(cols[5]) ? cols[5].match(/\d{4}-\d{2}-\d{2}/)[0] : '',
+          deadlineLabel: cols[5] || 'Rolling',
+          urgent: /urgent/i.test(cols[5] || ''),
+          salary: cols[6] || 'Not listed',
+          visa: cols[7] || '',
+          requirements: cols[8] || '',
+          link: link,
+          status: 'To Review'
+        });
+        count++;
+      }
+
+      if (count > 0) {
+        saveState();
+        closePasteModal();
+        renderAll();
+        switchTab('table');
+        showToast(`Imported ${count} new opening${count > 1 ? 's' : ''} (Priority sorted first)!`);
+      } else {
+        showToast('No valid markdown table rows found.');
+      }
+    }
+
+    // Export CSV
+    function exportCSV(type) {
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      let csv = '';
+      let filename = '';
+
+      if (type === 'rejected') {
+        const headers = ['Date Logged', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Rejection Reason', 'Pattern / Rule to Remember', 'Direct Link'];
+        csv = [headers.join(','), ...rejectedJobs.map(r => [r.dateLogged, r.title, r.pi, r.institution, r.location, r.reason, r.rule, r.link].map(esc).join(','))].join('\n');
+        filename = `Kirti_Rejected_Jobs_Log_${new Date().toISOString().split('T')[0]}.csv`;
+      } else {
+        const sorted = sortJobsV16(activeJobs);
+        const headers = ['Tier', 'Position Title', 'PI / Lab', 'Institution', 'Location', 'Country', 'Research Fit', 'Deadline', 'Salary', 'Visa Notes', 'Requirements', 'Link', 'Status'];
+        csv = [headers.join(','), ...sorted.map(j => [j.priority ? 'Priority Country' : 'Other Global (Outside India)', j.title, j.pi, j.institution, j.location, j.country, j.fit, j.deadlineLabel || j.deadline, j.salary, j.visa, j.requirements, j.link, j.status].map(esc).join(','))].join('\n');
+        filename = `Kirti_Active_Postdoc_Jobs_v1_6_${new Date().toISOString().split('T')[0]}.csv`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${type} CSV`);
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab('overview');
+      renderAll();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      ['searchInput', 'countryFilter', 'statusFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          renderTable();
+          renderKanban();
+          lucide.createIcons();
+        });
+      });
+
+      document.getElementById('jobForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('fId').value;
+        const country = document.getElementById('fCountry').value.trim();
+        const location = document.getElementById('fLocation').value.trim();
+        const deadline = document.getElementById('fDeadline').value;
+
+        const jobObj = {
+          id: id || ('job-' + Date.now()),
+          title: document.getElementById('fTitle').value.trim(),
+          pi: document.getElementById('fPI').value.trim(),
+          institution: document.getElementById('fInstitution').value.trim(),
+          location: location,
+          country: country,
+          priority: isPriorityCountry(country, location),
+          fit: document.getElementById('fFit').value.trim(),
+          deadline: deadline,
+          deadlineLabel: deadline || 'Rolling',
+          urgent: false,
+          salary: document.getElementById('fSalary').value.trim(),
+          visa: document.getElementById('fVisa').value.trim(),
+          requirements: document.getElementById('fRequirements').value.trim(),
+          link: document.getElementById('fLink').value.trim(),
+          status: document.getElementById('fStatus').value
+        };
+        jobObj.urgent = isUrgentJob(jobObj);
+
+        if (id) {
+          const idx = activeJobs.findIndex(j => j.id === id);
+          if (idx !== -1) activeJobs[idx] = jobObj;
+          showToast('Active job updated');
+        } else {
+          activeJobs.unshift(jobObj);
+          showToast('New active job added');
+        }
+        saveState();
+        closeJobModal();
+        renderAll();
+      });
+
+      document.getElementById('rejectForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sourceId = document.getElementById('rejSourceJobId').value;
+        const rule = document.getElementById('rejRule').value;
+        const reason = document.getElementById('rejReason').value.trim();
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        if (sourceId) {
+          const idx = activeJobs.findIndex(j => j.id === sourceId);
+          if (idx !== -1) {
+            const j = activeJobs[idx];
+            rejectedJobs.unshift({
+              id: 'rej-' + Date.now(),
+              dateLogged: todayStr,
+              title: j.title,
+              pi: j.pi,
+              institution: j.institution,
+              location: j.location,
+              link: j.link,
+              reason: reason,
+              rule: rule,
+              originalJob: { ...j }
+            });
+            activeJobs.splice(idx, 1);
+            showToast('Moved to Rejected Jobs Log');
+          }
+        } else {
+          rejectedJobs.unshift({
+            id: 'rej-' + Date.now(),
+            dateLogged: todayStr,
+            title: document.getElementById('rejTitle').value.trim(),
+            pi: document.getElementById('rejPI').value.trim() || '—',
+            institution: 'Manual Rule',
+            location: document.getElementById('rejLocation').value.trim() || 'All Regions',
+            link: '',
+            reason: reason,
+            rule: rule,
+            originalJob: null
+          });
+          showToast('Manual exclusion rule logged');
+        }
+        saveState();
+        document.getElementById('rejectModal').classList.add('hidden');
+        renderAll();
+      });
+    });
+  </script>
+</body>
+</html>
